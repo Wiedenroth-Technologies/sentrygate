@@ -2,7 +2,7 @@
 return array (
   'messages' => 
   array (
-    '' => 'Project-Id-Version: SentryGate 1.1.0
+    '' => 'Project-Id-Version: SentryGate 1.1.2
 Report-Msgid-Bugs-To: 
 Last-Translator: 
 Language-Team: German
@@ -10,7 +10,7 @@ MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 POT-Creation-Date: 2026-11-27T12:17:51+00:00
-PO-Revision-Date: 2026-11-30 12:00+0000
+PO-Revision-Date: 2026-11-30 15:00+0000
 Language: de_DE
 Plural-Forms: nplurals=2; plural=n != 1;
 X-Generator: GlotPress/4.1.0

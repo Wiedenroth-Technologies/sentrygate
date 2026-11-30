@@ -46,6 +46,7 @@ class SentryGate_Autoloader {
 		'SentryGate_Rate_Limit'         => 'includes/helpers/class-sentrygate-rate-limit.php',
 		'SentryGate_IP'                 => 'includes/helpers/class-sentrygate-ip.php',
 		'SentryGate_Symbol_Challenge'  => 'includes/helpers/class-sentrygate-symbol-challenge.php',
+		'SentryGate_Cookie_Path'       => 'includes/helpers/class-sentrygate-cookie-path.php',
 		'SentryGate_Site_Health'       => 'includes/modules/class-sentrygate-site-health.php',
 	);
 

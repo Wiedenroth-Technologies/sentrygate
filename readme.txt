@@ -4,7 +4,7 @@ Tags: security, 2fa, login, hardening, audit-log
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: Wiedenroth Technologies GmbH
@@ -61,6 +61,12 @@ The form symbol challenge uses no cookies. Document these in your privacy policy
 
 Under Login Challenge → “Trust proxy headers”, enable only if the proxy is trusted. Default: REMOTE_ADDR.
 
+= 502 Bad Gateway / “upstream sent too big header” behind nginx =
+
+This can happen on subdirectory installs (for example `WP_HOME=/` and `WP_SITEURL=/wp`) when several plugins set cookies on the login POST (WordPress auth cookies, a second-factor plugin, and SentryGate). nginx may reject the response if the combined headers exceed its default proxy buffers.
+
+SentryGate 1.1.2 sets the gate cookie once on a single canonical path and keeps login security headers compact. If a 502 remains, raise the proxy (or FastCGI) header buffers, for example `proxy_buffer_size` / `proxy_buffers` or `fastcgi_buffer_size` / `fastcgi_buffers` in the nginx site config, then reload nginx.
+
 = I forgot the custom login URL =
 
 Use the URL shown under SentryGate → Login path, rename/deactivate the plugin via FTP, or run `wp plugin deactivate wiedenroth-technologies-sentrygate` / set `module_login_path` to off and flush permalinks.
@@ -86,6 +92,12 @@ This plugin may connect to external services as follows:
 * Terms / privacy: controlled by the destination service configured by the administrator. SentryGate does not operate that endpoint.
 
 == Changelog ==
+
+= 1.1.2 =
+* Fix 502 Bad Gateway behind nginx on subdirectory installs: set the login gate cookie once (canonical SITECOOKIEPATH) instead of twice
+* Align trusted-device cookie path with the same canonical path (existing path=/ cookies still work)
+* Slim security headers on wp-login.php (no bulky CSP stack); emit headers only once per request
+* FAQ: nginx “upstream sent too big header” and proxy/fastcgi buffer guidance
 
 = 1.1.1 =
 * Robust symbol challenge without transients: works with object and page caches and with WordPress installed in a subdirectory
@@ -121,6 +133,9 @@ This plugin may connect to external services as follows:
 * Config export/import and offline QR for authenticator setup
 
 == Upgrade Notice ==
+
+= 1.1.2 =
+Fixes 502 Bad Gateway (“upstream sent too big header”) after login when WordPress runs in a subdirectory behind nginx, especially with another 2FA plugin. Recommended update.
 
 = 1.1.1 =
 Fixes "Security check expired" on the login symbol challenge with caching plugins or WordPress in a subdirectory. Recommended update.

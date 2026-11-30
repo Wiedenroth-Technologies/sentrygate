@@ -439,6 +439,11 @@ class SentryGate_Login_Challenge {
 
 	/**
 	 * Issue an HttpOnly session cookie (browser session; HMAC max. 12h).
+	 *
+	 * Sets once on the canonical path (see SentryGate_Cookie_Path). When a
+	 * leftover dual-path cookie is present in the request, expires it on the
+	 * alternate path so old Set-Cookie pairs are cleaned up without always
+	 * sending an extra header.
 	 */
 	private function issue_gate_cookie(): void {
 		$exp     = time() + self::GATE_TTL;
@@ -446,42 +451,74 @@ class SentryGate_Login_Challenge {
 		$payload = '1|' . $exp . '|' . $nonce;
 		$value   = $payload . '|' . hash_hmac( 'sha256', $payload, $this->gate_secret() );
 
-		$paths = $this->cookie_paths();
 		$domain = defined( 'COOKIE_DOMAIN' ) ? (string) COOKIE_DOMAIN : '';
+		$secure = is_ssl();
+		$path   = SentryGate_Cookie_Path::for_auth_cookies();
 
-		foreach ( $paths as $path ) {
-			setcookie(
-				self::COOKIE_GATE,
-				$value,
-				array(
-					'expires'  => 0,
-					'path'     => $path,
-					'domain'   => $domain,
-					'secure'   => is_ssl(),
-					'httponly' => true,
-					'samesite' => 'Lax',
-				)
-			);
-		}
+		$this->maybe_clear_legacy_gate_cookie( $path, $domain, $secure );
+
+		SentryGate_Cookie_Path::set(
+			self::COOKIE_GATE,
+			$value,
+			array(
+				'expires'  => 0,
+				'path'     => $path,
+				'domain'   => $domain,
+				'secure'   => $secure,
+				'httponly' => true,
+				'samesite' => 'Lax',
+			)
+		);
 
 		$_COOKIE[ self::COOKIE_GATE ] = $value;
 	}
 
 	/**
-	 * Cookie paths that work for site_url != home_url (subdirectory installs).
-	 *
-	 * @return array<int, string>
+	 * Expire the gate cookie on the canonical path (and legacy alternate if present).
 	 */
-	private function cookie_paths(): array {
-		$path      = defined( 'COOKIEPATH' ) && is_string( COOKIEPATH ) && '' !== COOKIEPATH ? COOKIEPATH : '/';
-		$site_path = defined( 'SITECOOKIEPATH' ) && is_string( SITECOOKIEPATH ) && '' !== SITECOOKIEPATH ? SITECOOKIEPATH : $path;
+	public function clear_gate_cookie(): void {
+		$domain = defined( 'COOKIE_DOMAIN' ) ? (string) COOKIE_DOMAIN : '';
+		$secure = is_ssl();
+		$path   = SentryGate_Cookie_Path::for_auth_cookies();
 
-		$paths = array( $path );
-		if ( $site_path !== $path ) {
-			$paths[] = $site_path;
+		$this->expire_gate_cookie_on_path( $path, $domain, $secure );
+		$this->maybe_clear_legacy_gate_cookie( $path, $domain, $secure );
+
+		unset( $_COOKIE[ self::COOKIE_GATE ] );
+	}
+
+	/**
+	 * Expire a leftover cookie on the non-canonical path only when the browser sent it.
+	 */
+	private function maybe_clear_legacy_gate_cookie( string $canonical, string $domain, bool $secure ): void {
+		if ( empty( $_COOKIE[ self::COOKIE_GATE ] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- presence check only.
+			return;
 		}
 
-		return array_values( array_unique( $paths ) );
+		$legacy = SentryGate_Cookie_Path::legacy_alternate_path( $canonical );
+		if ( null === $legacy ) {
+			return;
+		}
+
+		$this->expire_gate_cookie_on_path( $legacy, $domain, $secure );
+	}
+
+	/**
+	 * Send an expired Set-Cookie for the gate cookie on one path.
+	 */
+	private function expire_gate_cookie_on_path( string $path, string $domain, bool $secure ): void {
+		SentryGate_Cookie_Path::set(
+			self::COOKIE_GATE,
+			'',
+			array(
+				'expires'  => time() - YEAR_IN_SECONDS,
+				'path'     => $path,
+				'domain'   => $domain,
+				'secure'   => $secure,
+				'httponly' => true,
+				'samesite' => 'Lax',
+			)
+		);
 	}
 
 	/**

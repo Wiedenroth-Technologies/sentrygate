@@ -17,6 +17,40 @@ if ( ! defined( 'ABSPATH' ) ) {
 class SentryGate_Security_Headers {
 
 	/**
+	 * Whether headers were already emitted for this request.
+	 *
+	 * @var bool
+	 */
+	private static bool $sent = false;
+
+	/**
+	 * Optional test capture: when non-null, emit_header() records instead of header().
+	 *
+	 * @var list<string>|null
+	 */
+	public static ?array $test_headers = null;
+
+	/**
+	 * Reset the once-per-request guard (unit tests only).
+	 *
+	 * @internal
+	 */
+	public static function reset_sent_flag(): void {
+		self::$sent = false;
+	}
+
+	/**
+	 * Emit one HTTP header (or record into $test_headers during unit tests).
+	 */
+	private function emit_header( string $line ): void {
+		if ( null !== self::$test_headers ) {
+			self::$test_headers[] = $line;
+			return;
+		}
+		header( $line );
+	}
+
+	/**
 	 * Register hooks.
 	 *
 	 * @param SentryGate_Loader $loader Loader.
@@ -32,30 +66,45 @@ class SentryGate_Security_Headers {
 	}
 
 	/**
-	 * Emit configured security headers.
+	 * Emit configured security headers (once per request).
+	 *
+	 * On wp-login.php only compact headers are sent so combined Set-Cookie
+	 * responses (Core + 2FA plugins + SentryGate) stay under nginx proxy buffers.
 	 */
 	public function send_headers(): void {
-		if ( headers_sent() ) {
+		if ( self::$sent ) {
 			return;
 		}
+		if ( null === self::$test_headers && headers_sent() ) {
+			return;
+		}
+		self::$sent = true;
+
+		$slim = $this->is_login_request();
 
 		if ( SentryGate_Options::get( 'header_x_frame_options' ) ) {
 			$value = (string) SentryGate_Options::get( 'header_x_frame_value', 'SAMEORIGIN' );
-			header( 'X-Frame-Options: ' . $value );
+			$this->emit_header( 'X-Frame-Options: ' . $value );
 		}
 
 		if ( SentryGate_Options::get( 'header_x_content_type' ) ) {
-			header( 'X-Content-Type-Options: nosniff' );
+			$this->emit_header( 'X-Content-Type-Options: nosniff' );
 		}
 
 		if ( SentryGate_Options::get( 'header_referrer_policy' ) ) {
 			$value = (string) SentryGate_Options::get( 'header_referrer_value', 'strict-origin-when-cross-origin' );
-			header( 'Referrer-Policy: ' . $value );
+			$this->emit_header( 'Referrer-Policy: ' . $value );
 		}
 
 		if ( SentryGate_Options::get( 'header_hsts' ) && is_ssl() ) {
 			$max = (int) SentryGate_Options::get( 'header_hsts_max_age', 31536000 );
-			header( 'Strict-Transport-Security: max-age=' . $max . '; includeSubDomains' );
+			$this->emit_header( 'Strict-Transport-Security: max-age=' . $max . '; includeSubDomains' );
+		}
+
+		// Skip bulky CSP / Permissions-Policy on login to reduce header pressure.
+		if ( $slim ) {
+			$this->emit_header( 'X-Permitted-Cross-Domain-Policies: none' );
+			return;
 		}
 
 		if ( SentryGate_Options::get( 'header_csp' ) ) {
@@ -65,12 +114,27 @@ class SentryGate_Security_Headers {
 				? 'Content-Security-Policy-Report-Only'
 				: 'Content-Security-Policy';
 			if ( $policy ) {
-				header( $name . ': ' . $policy );
+				$this->emit_header( $name . ': ' . $policy );
 			}
 		}
 
-		header( 'Permissions-Policy: geolocation=(), microphone=(), camera=()' );
-		header( 'X-Permitted-Cross-Domain-Policies: none' );
+		$this->emit_header( 'Permissions-Policy: geolocation=(), microphone=(), camera=()' );
+		$this->emit_header( 'X-Permitted-Cross-Domain-Policies: none' );
+	}
+
+	/**
+	 * Whether the current request is the WordPress login screen.
+	 */
+	private function is_login_request(): bool {
+		if ( did_action( 'login_init' ) > 0 ) {
+			return true;
+		}
+
+		if ( isset( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'] ) {
+			return true;
+		}
+
+		return false;
 	}
 
 	/**
