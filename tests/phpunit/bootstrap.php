@@ -12,8 +12,22 @@ define( 'WPINC', 'wp-includes' );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
 define( 'DAY_IN_SECONDS', 86400 );
+define( 'YEAR_IN_SECONDS', 31536000 );
 define( 'SENTRYGATE_PLUGIN_DIR', dirname( __DIR__, 2 ) . '/' );
 define( 'SENTRYGATE_PLUGIN_BASENAME', 'wiedenroth-technologies-sentrygate/sentrygate.php' );
+define( 'SENTRYGATE_OPTION_KEY', 'sentrygate_settings' );
+define( 'SENTRYGATE_VERSION', '1.1.2' );
+
+// Subdirectory install defaults (WP_HOME=/ WP_SITEURL=/wp).
+if ( ! defined( 'COOKIEPATH' ) ) {
+	define( 'COOKIEPATH', '/' );
+}
+if ( ! defined( 'SITECOOKIEPATH' ) ) {
+	define( 'SITECOOKIEPATH', '/wp/' );
+}
+if ( ! defined( 'COOKIE_DOMAIN' ) ) {
+	define( 'COOKIE_DOMAIN', '' );
+}
 
 $GLOBALS['sentrygate_test_options']   = array();
 $GLOBALS['sentrygate_test_transients'] = array();
@@ -192,6 +206,62 @@ if ( ! function_exists( 'nocache_headers' ) ) {
 
 if ( ! function_exists( 'headers_sent' ) ) {
 	function headers_sent(): bool {
+		return ! empty( $GLOBALS['sentrygate_headers_sent'] );
+	}
+}
+
+if ( ! function_exists( 'header' ) ) {
+	function header( string $header, bool $replace = true, int $response_code = 0 ): void {
+		unset( $replace, $response_code );
+		$GLOBALS['sentrygate_test_headers'][] = $header;
+	}
+}
+
+if ( ! function_exists( 'is_ssl' ) ) {
+	function is_ssl(): bool {
+		return ! empty( $GLOBALS['sentrygate_test_is_ssl'] );
+	}
+}
+
+if ( ! function_exists( 'did_action' ) ) {
+	function did_action( string $hook_name ): int {
+		return (int) ( $GLOBALS['sentrygate_test_did_action'][ $hook_name ] ?? 0 );
+	}
+}
+
+if ( ! function_exists( 'apply_filters' ) ) {
+	function apply_filters( string $hook_name, mixed $value, mixed ...$args ): mixed {
+		unset( $args );
+		if ( empty( $GLOBALS['sentrygate_test_filters'][ $hook_name ] ) ) {
+			return $value;
+		}
+		foreach ( $GLOBALS['sentrygate_test_filters'][ $hook_name ] as $cb ) {
+			$value = $cb( $value );
+		}
+		return $value;
+	}
+}
+
+if ( ! function_exists( 'add_filter' ) ) {
+	function add_filter( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+		unset( $priority, $accepted_args );
+		$GLOBALS['sentrygate_test_filters'][ $hook_name ][] = $callback;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'remove_filter' ) ) {
+	function remove_filter( string $hook_name, callable $callback, int $priority = 10 ): bool {
+		unset( $priority );
+		if ( empty( $GLOBALS['sentrygate_test_filters'][ $hook_name ] ) ) {
+			return false;
+		}
+		$GLOBALS['sentrygate_test_filters'][ $hook_name ] = array_values(
+			array_filter(
+				$GLOBALS['sentrygate_test_filters'][ $hook_name ],
+				static fn( $cb ): bool => $cb !== $callback
+			)
+		);
 		return true;
 	}
 }
@@ -297,6 +367,33 @@ class SentryGate_IP {
 }
 
 /**
+ * Rate limit stub for gate_login tests.
+ */
+class SentryGate_Rate_Limit {
+	public static function is_locked( string $ip ): bool {
+		unset( $ip );
+		return ! empty( $GLOBALS['sentrygate_test_locked'] );
+	}
+
+	public static function remaining_seconds( string $ip ): int {
+		unset( $ip );
+		return 60;
+	}
+}
+
+if ( ! function_exists( 'is_user_logged_in' ) ) {
+	function is_user_logged_in(): bool {
+		return ! empty( $GLOBALS['sentrygate_test_logged_in'] );
+	}
+}
+
+if ( ! function_exists( 'sanitize_key' ) ) {
+	function sanitize_key( string $key ): string {
+		return strtolower( preg_replace( '/[^a-z0-9_\-]/', '', $key ) ?? '' );
+	}
+}
+
+/**
  * Audit log stub used by soft-failure logging.
  */
 class SentryGate_Audit_Log {
@@ -347,6 +444,28 @@ if ( ! function_exists( 'get_locale' ) ) {
 
 $GLOBALS['sentrygate_test_loaded_textdomains'] = array();
 $GLOBALS['sentrygate_test_locale']             = 'de_DE';
+$GLOBALS['sentrygate_test_headers']            = array();
+$GLOBALS['sentrygate_test_filters']            = array();
+$GLOBALS['sentrygate_test_did_action']         = array();
+$GLOBALS['sentrygate_headers_sent']            = true; // Default: SymbolChallengeTest expects silent headers.
+$GLOBALS['sentrygate_test_is_ssl']             = false;
+
+/**
+ * Minimal Options stub for module / header settings.
+ */
+class SentryGate_Options {
+	public static function get( string $key, mixed $default_value = null ): mixed {
+		$all = $GLOBALS['sentrygate_test_options'] ?? array();
+		return array_key_exists( $key, $all ) ? $all[ $key ] : $default_value;
+	}
+
+	public static function module_enabled( string $module ): bool {
+		return (bool) self::get( 'module_' . $module, false );
+	}
+}
 
 require_once dirname( __DIR__, 2 ) . '/includes/helpers/class-sentrygate-symbol-challenge.php';
+require_once dirname( __DIR__, 2 ) . '/includes/helpers/class-sentrygate-cookie-path.php';
 require_once dirname( __DIR__, 2 ) . '/includes/class-sentrygate-i18n.php';
+require_once dirname( __DIR__, 2 ) . '/includes/modules/class-sentrygate-login-challenge.php';
+require_once dirname( __DIR__, 2 ) . '/includes/modules/class-sentrygate-security-headers.php';

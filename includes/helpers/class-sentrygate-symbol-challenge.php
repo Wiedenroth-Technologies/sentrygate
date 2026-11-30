@@ -399,9 +399,27 @@ class SentryGate_Symbol_Challenge {
 	}
 
 	/**
+	 * How many times send_nocache_headers() ran (unit tests; null = inactive).
+	 *
+	 * @var int|null
+	 */
+	public static ?int $test_nocache_calls = null;
+
+	/**
+	 * Optional test capture for nocache header lines.
+	 *
+	 * @var list<string>|null
+	 */
+	public static ?array $test_nocache_headers = null;
+
+	/**
 	 * Send cache-busting headers and define common page-cache constants.
 	 */
 	public static function send_nocache_headers(): void {
+		if ( null !== self::$test_nocache_calls ) {
+			++self::$test_nocache_calls;
+		}
+
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true );
 		}
@@ -414,11 +432,24 @@ class SentryGate_Symbol_Challenge {
 
 		nocache_headers();
 
+		$lines = array(
+			'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0',
+			'Pragma: no-cache',
+			'X-LiteSpeed-Cache-Control: no-cache',
+			'CDN-Cache-Control: no-store',
+		);
+
+		if ( null !== self::$test_nocache_headers ) {
+			foreach ( $lines as $line ) {
+				self::$test_nocache_headers[] = $line;
+			}
+			return;
+		}
+
 		if ( ! headers_sent() ) {
-			header( 'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0' );
-			header( 'Pragma: no-cache' );
-			header( 'X-LiteSpeed-Cache-Control: no-cache' );
-			header( 'CDN-Cache-Control: no-store' );
+			foreach ( $lines as $line ) {
+				header( $line );
+			}
 		}
 	}
 

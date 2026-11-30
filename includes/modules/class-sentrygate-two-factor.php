@@ -907,13 +907,18 @@ class SentryGate_Two_Factor {
 		$exp   = time() + ( $days * DAY_IN_SECONDS );
 		$sig   = hash_hmac( 'sha256', $user_id . '|' . $exp, wp_salt( 'auth' ) );
 		$value = $user_id . '|' . $exp . '|' . $sig;
-		setcookie(
+		// Same canonical path as the gate cookie. Existing path=/ trusted cookies
+		// remain valid: browsers still send them to /wp/ and deeper. New cookies
+		// use the single auth path (SITECOOKIEPATH, or COOKIEPATH with custom login).
+		$path   = SentryGate_Cookie_Path::for_auth_cookies();
+		$domain = defined( 'COOKIE_DOMAIN' ) ? (string) COOKIE_DOMAIN : '';
+		SentryGate_Cookie_Path::set(
 			self::COOKIE_TRUSTED,
 			$value,
 			array(
 				'expires'  => $exp,
-				'path'     => COOKIEPATH,
-				'domain'   => COOKIE_DOMAIN,
+				'path'     => $path,
+				'domain'   => $domain,
 				'secure'   => is_ssl(),
 				'httponly' => true,
 				'samesite' => 'Lax',
