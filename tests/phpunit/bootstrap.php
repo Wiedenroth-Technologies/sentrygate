@@ -193,6 +193,27 @@ if ( ! function_exists( 'headers_sent' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sanitize_text_field' ) ) {
+	function sanitize_text_field( string $str ): string {
+		return trim( strip_tags( $str ) );
+	}
+}
+
+if ( ! function_exists( 'wp_unslash' ) ) {
+	function wp_unslash( string|array $value ): string|array {
+		return $value;
+	}
+}
+
+/**
+ * IP stub for audit throttle tests.
+ */
+class SentryGate_IP {
+	public static function get(): string {
+		return isset( $GLOBALS['sentrygate_test_ip'] ) ? (string) $GLOBALS['sentrygate_test_ip'] : '203.0.113.10';
+	}
+}
+
 /**
  * Audit log stub used by soft-failure logging.
  */

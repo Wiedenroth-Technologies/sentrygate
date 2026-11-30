@@ -130,7 +130,7 @@ class SentryGate_Login_Challenge {
 			array(
 				'mode'      => $mode,
 				'token'     => $token,
-				'expiresAt' => SentryGate_Symbol_Challenge::expires_at( $token ),
+				'expiresIn' => SentryGate_Symbol_Challenge::expires_in( $token ),
 				'ajaxUrl'   => $this->ajax_url(),
 				'i18n'      => array(
 					'prompt'  => __( 'Choose the symbol:', 'wiedenroth-technologies-sentrygate' ),
@@ -249,7 +249,7 @@ class SentryGate_Login_Challenge {
 		wp_send_json_success(
 			array(
 				'token'     => $token,
-				'expiresAt' => SentryGate_Symbol_Challenge::expires_at( $token ),
+				'expiresIn' => SentryGate_Symbol_Challenge::expires_in( $token ),
 				'html'      => is_string( $html ) ? $html : '',
 			)
 		);
@@ -307,7 +307,7 @@ class SentryGate_Login_Challenge {
 				'locked'        => false,
 				'mode'          => $mode,
 				'token'         => $token,
-				'expiresAt'     => SentryGate_Symbol_Challenge::expires_at( $token ),
+				'expiresIn'     => SentryGate_Symbol_Challenge::expires_in( $token ),
 				'html'          => $html,
 				'completeNonce' => wp_create_nonce( 'sentrygate_gate' ),
 				'minTime'       => (int) SentryGate_Options::get( 'challenge_min_time', 2 ),
@@ -349,7 +349,7 @@ class SentryGate_Login_Challenge {
 				ob_start();
 				$this->render_choice_markup( is_array( $data ) ? $data : array() );
 				$payload['token']     = $token;
-				$payload['expiresAt'] = SentryGate_Symbol_Challenge::expires_at( $token );
+				$payload['expiresIn'] = SentryGate_Symbol_Challenge::expires_in( $token );
 				$payload['html']      = (string) ob_get_clean();
 				$payload['refresh']   = true;
 			}
@@ -577,7 +577,7 @@ class SentryGate_Login_Challenge {
 			<?php wp_nonce_field( 'sentrygate_gate' ); ?>
 			<?php $this->hidden_context_fields(); ?>
 
-			<div id="sentrygate-challenge" class="sentrygate-challenge" data-mode="<?php echo esc_attr( $mode ); ?>" data-expires-at="<?php echo esc_attr( (string) SentryGate_Symbol_Challenge::expires_at( $token ) ); ?>">
+			<div id="sentrygate-challenge" class="sentrygate-challenge" data-mode="<?php echo esc_attr( $mode ); ?>" data-expires-in="<?php echo esc_attr( (string) SentryGate_Symbol_Challenge::expires_in( $token ) ); ?>">
 				<div class="sentrygate-hp" aria-hidden="true">
 					<label for="sentrygate_website"><?php esc_html_e( 'Website', 'wiedenroth-technologies-sentrygate' ); ?></label>
 					<input type="text" name="sentrygate_website" id="sentrygate_website" value="" tabindex="-1" autocomplete="off" />

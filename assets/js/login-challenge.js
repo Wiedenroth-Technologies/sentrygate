@@ -1,7 +1,10 @@
 /**
  * SentryGate login challenge – symbol choice, no third-party SDK.
  *
- * Auto-refreshes on bfcache restore, after long tab hide, and before token expiry.
+ * Auto-refresh uses relative expiresIn (server-reported remaining seconds) mapped
+ * onto the client clock at receipt, a coarse interval (avoids long setTimeout
+ * suspension), and visibility/pageshow/focus checks. Automatic refreshes are
+ * rate-limited and stop after consecutive failures.
  */
 (function () {
 	'use strict';
@@ -15,23 +18,47 @@
 	var tokenInput = document.getElementById('sentrygate_challenge_token');
 	var loadedAtInput = document.getElementById('sentrygate_loaded_at');
 	var wrap = document.getElementById('sentrygate-choice-wrap');
-	var refreshTimer = null;
-	var lastHiddenAt = 0;
+
 	var refreshing = false;
+	var autoRefreshStopped = false;
+	var consecutiveFailures = 0;
+	var lastAutoRefreshAt = 0;
+	var deadlinePerf = 0;
+	var checkTimer = null;
+
+	var CHECK_INTERVAL_MS = 45 * 1000;
+	var REFRESH_WHEN_REMAINING_MS = 2 * 60 * 1000;
+	var MIN_AUTO_REFRESH_GAP_MS = 60 * 1000;
+	var MAX_CONSECUTIVE_FAILURES = 3;
 	var VISIBILITY_REFRESH_MS = 8 * 60 * 1000;
-	var EXPIRY_BUFFER_MS = 60 * 1000;
+	var lastHiddenAt = 0;
 
 	if (!root || cfg.mode !== 'full' || !wrap) {
 		return;
 	}
 
-	function currentExpiresAt() {
-		var fromCfg = parseInt(cfg.expiresAt, 10);
-		if (fromCfg > 0) {
-			return fromCfg;
+	function nowPerf() {
+		return typeof performance !== 'undefined' && typeof performance.now === 'function'
+			? performance.now()
+			: Date.now();
+	}
+
+	function setDeadlineFromExpiresIn(expiresIn) {
+		var seconds = parseInt(expiresIn, 10);
+		if (!(seconds > 0)) {
+			deadlinePerf = 0;
+			return;
 		}
-		var attr = parseInt(root.getAttribute('data-expires-at') || '0', 10);
-		return attr > 0 ? attr : 0;
+		deadlinePerf = nowPerf() + seconds * 1000;
+		root.setAttribute('data-expires-in', String(seconds));
+		cfg.expiresIn = seconds;
+	}
+
+	function remainingMs() {
+		if (!deadlinePerf) {
+			return 0;
+		}
+		return deadlinePerf - nowPerf();
 	}
 
 	function markSelected() {
@@ -50,9 +77,8 @@
 			tokenInput.value = data.token;
 			cfg.token = data.token;
 		}
-		if (data.expiresAt) {
-			cfg.expiresAt = data.expiresAt;
-			root.setAttribute('data-expires-at', String(data.expiresAt));
+		if (typeof data.expiresIn !== 'undefined') {
+			setDeadlineFromExpiresIn(data.expiresIn);
 		}
 		if (loadedAtInput) {
 			loadedAtInput.value = String(Math.floor(Date.now() / 1000));
@@ -62,15 +88,34 @@
 			bindRefresh();
 			markSelected();
 		}
-		scheduleExpiryRefresh();
 	}
 
-	function refreshChallenge() {
+	function canAutoRefresh() {
+		if (autoRefreshStopped || refreshing || !cfg.ajaxUrl) {
+			return false;
+		}
+		if (lastAutoRefreshAt && nowPerf() - lastAutoRefreshAt < MIN_AUTO_REFRESH_GAP_MS) {
+			return false;
+		}
+		return true;
+	}
+
+	function refreshChallenge(options) {
+		var opts = options || {};
+		var isAuto = !!opts.auto;
+
+		if (isAuto && !canAutoRefresh()) {
+			return Promise.resolve(false);
+		}
 		if (refreshing || !cfg.ajaxUrl) {
 			return Promise.resolve(false);
 		}
 
 		refreshing = true;
+		if (isAuto) {
+			lastAutoRefreshAt = nowPerf();
+		}
+
 		var refreshBtn = document.getElementById('sentrygate-refresh');
 		if (refreshBtn) {
 			refreshBtn.disabled = true;
@@ -89,8 +134,16 @@
 					if (refreshBtn) {
 						refreshBtn.disabled = false;
 					}
+					if (isAuto) {
+						consecutiveFailures += 1;
+						if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+							autoRefreshStopped = true;
+						}
+					}
 					return false;
 				}
+				consecutiveFailures = 0;
+				autoRefreshStopped = false;
 				applyChallenge(json.data);
 				return true;
 			})
@@ -99,8 +152,24 @@
 				if (refreshBtn) {
 					refreshBtn.disabled = false;
 				}
+				if (isAuto) {
+					consecutiveFailures += 1;
+					if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+						autoRefreshStopped = true;
+					}
+				}
 				return false;
 			});
+	}
+
+	function maybeAutoRefreshNearExpiry() {
+		if (autoRefreshStopped) {
+			return;
+		}
+		var remaining = remainingMs();
+		if (remaining > 0 && remaining <= REFRESH_WHEN_REMAINING_MS) {
+			refreshChallenge({ auto: true });
+		}
 	}
 
 	function bindRefresh() {
@@ -110,40 +179,40 @@
 		}
 		refreshBtn.setAttribute('data-sg-bound', '1');
 		refreshBtn.addEventListener('click', function () {
-			refreshChallenge();
+			refreshChallenge({ auto: false });
 		});
 	}
 
-	function scheduleExpiryRefresh() {
-		if (refreshTimer) {
-			clearTimeout(refreshTimer);
-			refreshTimer = null;
+	function startCoarseChecks() {
+		if (checkTimer) {
+			clearInterval(checkTimer);
 		}
-
-		var exp = currentExpiresAt();
-		if (!exp) {
-			return;
-		}
-
-		var msUntil = exp * 1000 - Date.now() - EXPIRY_BUFFER_MS;
-		if (msUntil < 0) {
-			msUntil = 0;
-		}
-
-		refreshTimer = setTimeout(function () {
-			refreshChallenge();
-		}, msUntil);
+		checkTimer = setInterval(maybeAutoRefreshNearExpiry, CHECK_INTERVAL_MS);
 	}
+
+	// Initial deadline from localized config or data attribute.
+	setDeadlineFromExpiresIn(
+		typeof cfg.expiresIn !== 'undefined'
+			? cfg.expiresIn
+			: root.getAttribute('data-expires-in')
+	);
 
 	wrap.addEventListener('change', markSelected);
 	markSelected();
 	bindRefresh();
-	scheduleExpiryRefresh();
+	startCoarseChecks();
+	maybeAutoRefreshNearExpiry();
 
 	window.addEventListener('pageshow', function (event) {
 		if (event.persisted) {
-			refreshChallenge();
+			refreshChallenge({ auto: true });
+			return;
 		}
+		maybeAutoRefreshNearExpiry();
+	});
+
+	window.addEventListener('focus', function () {
+		maybeAutoRefreshNearExpiry();
 	});
 
 	document.addEventListener('visibilitychange', function () {
@@ -151,9 +220,11 @@
 			lastHiddenAt = Date.now();
 			return;
 		}
-		if (document.visibilityState === 'visible' && lastHiddenAt > 0) {
-			if (Date.now() - lastHiddenAt >= VISIBILITY_REFRESH_MS) {
-				refreshChallenge();
+		if (document.visibilityState === 'visible') {
+			if (lastHiddenAt > 0 && Date.now() - lastHiddenAt >= VISIBILITY_REFRESH_MS) {
+				refreshChallenge({ auto: true });
+			} else {
+				maybeAutoRefreshNearExpiry();
 			}
 			lastHiddenAt = 0;
 		}

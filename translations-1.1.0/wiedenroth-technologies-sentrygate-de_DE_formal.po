@@ -446,16 +446,32 @@ msgid "Security"
 msgstr "Sicherheit"
 
 #: includes/modules/class-sentrygate-site-health.php
-msgid "Transients round-trip successfully. Login challenges use signed tokens and do not rely on this, but other features may."
-msgstr "Transients funktionieren korrekt. Login-Challenges nutzen signierte Tokens und hängen nicht davon ab; andere Funktionen möglicherweise schon."
+msgid "An object-cache.php drop-in is present."
+msgstr "Ein object-cache.php-Drop-in ist vorhanden."
+
+#: includes/modules/class-sentrygate-site-health.php
+msgid "Initial transient probe stored. Re-run Site Health to confirm it persists across requests."
+msgstr "Erster Transient-Probe gespeichert. Führen Sie Site-Health erneut aus, um die Persistenz über Requests hinweg zu prüfen."
+
+#: includes/modules/class-sentrygate-site-health.php
+msgid "Could not store a transient probe. Login challenges use signed tokens and do not rely on this."
+msgstr "Transient-Probe konnte nicht gespeichert werden. Login-Challenges nutzen signierte Tokens und hängen nicht davon ab."
+
+#: includes/modules/class-sentrygate-site-health.php
+msgid "WordPress transients may not be persisting"
+msgstr "WordPress-Transients bleiben möglicherweise nicht erhalten"
+
+#: includes/modules/class-sentrygate-site-health.php
+msgid "A previous transient probe was still present — short-lived storage persists across requests."
+msgstr "Ein früherer Transient-Probe war noch vorhanden – kurzlebige Speicherung bleibt über Requests hinweg erhalten."
 
 #: includes/modules/class-sentrygate-site-health.php
 msgid "WordPress transients are not persisting"
 msgstr "WordPress-Transients bleiben nicht erhalten"
 
 #: includes/modules/class-sentrygate-site-health.php
-msgid "A set_transient / get_transient round-trip failed. An object-cache drop-in or aggressive cache plugin may be dropping short-lived values. SentryGate login challenges no longer depend on transients, but rate-limit helpers and other plugins might still be affected."
-msgstr "Ein set_transient-/get_transient-Roundtrip ist fehlgeschlagen. Ein Object-Cache-Drop-in oder aggressives Cache-Plugin verwirft möglicherweise kurzlebige Werte. SentryGate-Login-Challenges hängen nicht mehr von Transients ab; Rate-Limit-Helfer und andere Plugins können dennoch betroffen sein."
+msgid "A previously stored Site Health probe was missing or invalid. An object-cache drop-in or aggressive cache plugin may be dropping short-lived values. SentryGate login challenges no longer depend on transients."
+msgstr "Ein zuvor gespeicherter Site-Health-Probe fehlte oder war ungültig. Ein Object-Cache-Drop-in oder aggressives Cache-Plugin verwirft möglicherweise kurzlebige Werte. SentryGate-Login-Challenges hängen nicht mehr von Transients ab."
 
 #: includes/class-sentrygate-admin-ui.php:614
 msgid "A product of"

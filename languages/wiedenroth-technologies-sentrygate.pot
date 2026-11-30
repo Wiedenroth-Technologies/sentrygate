@@ -1570,13 +1570,25 @@ msgstr ""
 msgid "SentryGate can store short-lived data"
 msgstr ""
 
-msgid "Transients round-trip successfully. Login challenges use signed tokens and do not rely on this, but other features may."
+msgid "An object-cache.php drop-in is present."
+msgstr ""
+
+msgid "Initial transient probe stored. Re-run Site Health to confirm it persists across requests."
+msgstr ""
+
+msgid "Could not store a transient probe. Login challenges use signed tokens and do not rely on this."
+msgstr ""
+
+msgid "WordPress transients may not be persisting"
+msgstr ""
+
+msgid "A previous transient probe was still present — short-lived storage persists across requests."
 msgstr ""
 
 msgid "WordPress transients are not persisting"
 msgstr ""
 
-msgid "A set_transient / get_transient round-trip failed. An object-cache drop-in or aggressive cache plugin may be dropping short-lived values. SentryGate login challenges no longer depend on transients, but rate-limit helpers and other plugins might still be affected."
+msgid "A previously stored Site Health probe was missing or invalid. An object-cache drop-in or aggressive cache plugin may be dropping short-lived values. SentryGate login challenges no longer depend on transients."
 msgstr ""
 
 #: includes/helpers/class-sentrygate-symbol-challenge.php:97

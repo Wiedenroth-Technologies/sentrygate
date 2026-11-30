@@ -123,6 +123,20 @@ class SentryGate_Symbol_Challenge {
 	}
 
 	/**
+	 * Remaining lifetime in seconds for a token (server clock), or 0 if unreadable/expired.
+	 *
+	 * Clients should schedule from this relative value, not from absolute unix timestamps.
+	 */
+	public static function expires_in( string $token ): int {
+		$exp = self::expires_at( $token );
+		if ( $exp <= 0 ) {
+			return 0;
+		}
+
+		return max( 0, $exp - time() );
+	}
+
+	/**
 	 * Verify a one-time token + choice.
 	 *
 	 * Soft failures (expired / unknown) do not consume or require server challenge state
@@ -151,17 +165,15 @@ class SentryGate_Symbol_Challenge {
 		}
 
 		$nonce = (string) $parsed['n'];
-		if ( self::is_nonce_used( $nonce ) ) {
+
+		// Atomic single-use lock: add_option fails when the row already exists.
+		if ( ! self::claim_nonce( $nonce, (int) $parsed['exp'] ) ) {
 			self::log_soft_failure( 'unknown' );
 			return self::unknown_error();
 		}
 
 		$answer_mac = (string) $parsed['a'];
 		$passed     = '' !== $choice && hash_equals( $answer_mac, self::answer_mac( $choice ) );
-
-		// Mark nonce used only after a cryptographic check against a valid token,
-		// so wrong answers cannot be retried with the same token.
-		self::mark_nonce_used( $nonce, (int) $parsed['exp'] );
 
 		if ( ! $passed ) {
 			return new WP_Error(
@@ -439,29 +451,20 @@ class SentryGate_Symbol_Challenge {
 		return self::USED_OPTION_PREFIX . $nonce;
 	}
 
-	private static function is_nonce_used( string $nonce ): bool {
-		$value = get_option( self::used_option_name( $nonce ), false );
-		if ( false === $value ) {
-			return false;
+	/**
+	 * Claim a nonce via add_option (autoload = no). False = already used / lost race.
+	 */
+	private static function claim_nonce( string $nonce, int $exp ): bool {
+		$option   = self::used_option_name( $nonce );
+		$existing = get_option( $option, false );
+
+		// Drop expired leftovers so a new challenge with a recycled option name can proceed.
+		if ( false !== $existing && (int) $existing < time() ) {
+			delete_option( $option );
 		}
 
-		$exp = (int) $value;
-		if ( $exp < time() ) {
-			delete_option( self::used_option_name( $nonce ) );
-			return false;
-		}
-
-		return true;
-	}
-
-	private static function mark_nonce_used( string $nonce, int $exp ): void {
-		$option = self::used_option_name( $nonce );
-		// Autoload must stay off – these rows are short-lived and numerous.
-		if ( false === get_option( $option, false ) ) {
-			add_option( $option, (string) $exp, '', false );
-			return;
-		}
-		update_option( $option, (string) $exp, false );
+		// add_option is atomic in MySQL for a unique option_name.
+		return (bool) add_option( $option, (string) $exp, '', false );
 	}
 
 	private static function expired_error(): WP_Error {
@@ -486,6 +489,12 @@ class SentryGate_Symbol_Challenge {
 			return;
 		}
 
+		// At most one soft-failure audit row per IP per 10 minutes.
+		// Transient/counter failure must never break login verification.
+		if ( ! self::should_log_soft_failure() ) {
+			return;
+		}
+
 		$message = 'expired' === $reason
 			? __( 'Login challenge token expired.', 'wiedenroth-technologies-sentrygate' )
 			: __( 'Login challenge token unknown or invalid.', 'wiedenroth-technologies-sentrygate' );
@@ -498,6 +507,32 @@ class SentryGate_Symbol_Challenge {
 				'reason' => $reason,
 			)
 		);
+	}
+
+	/**
+	 * Whether soft-failure audit logging is allowed for this client (throttled).
+	 */
+	private static function should_log_soft_failure(): bool {
+		try {
+			$ip = '0.0.0.0';
+			if ( class_exists( 'SentryGate_IP' ) ) {
+				$ip = SentryGate_IP::get();
+			} elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
+				$ip = sanitize_text_field( wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) );
+			}
+
+			$key = 'sentrygate_chal_audit_' . md5( $ip );
+			if ( false !== get_transient( $key ) ) {
+				return false;
+			}
+
+			// Best-effort mark; a failed set still allows this single log line.
+			set_transient( $key, '1', 10 * MINUTE_IN_SECONDS );
+			return true;
+		} catch ( Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- Counter must not break login.
+			unset( $e );
+			return true;
+		}
 	}
 
 	private static function b64url_encode( string $raw ): string {

@@ -90,9 +90,9 @@ This plugin may connect to external services as follows:
 = Unreleased =
 * Symbol challenges use HMAC-signed tokens (30 min) instead of transients, with single-use nonces in the options table
 * Expired or unknown tokens no longer count toward lockout; a fresh challenge is shown
-* Auto-refresh of the login challenge after bfcache restore, long tab hide, and before expiry
+* Auto-refresh uses relative expiresIn, a coarse interval, visibility/focus checks, and a 60s minimum gap
 * Stronger no-cache headers on the challenge / hidden login screens
-* Site Health test for transient round-trips; audit log distinguishes expired vs unknown tokens
+* Site Health cross-request transient probe; soft-failure audit rows throttled per IP
 
 = 1.1.0 =
 * Setup wizard for first activation (skippable, restartable from the overview)

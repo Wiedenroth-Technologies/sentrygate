@@ -56,8 +56,8 @@
 				if (tokenInput && json.data.token) {
 					tokenInput.value = json.data.token;
 				}
-				if (json.data.expiresAt) {
-					root.setAttribute('data-expires-at', String(json.data.expiresAt));
+				if (typeof json.data.expiresIn !== 'undefined') {
+					root.setAttribute('data-expires-in', String(json.data.expiresIn));
 				}
 				if (wrap && json.data.html) {
 					wrap.innerHTML = json.data.html;

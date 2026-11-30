@@ -130,7 +130,7 @@ class SentryGate_Form_Challenge {
 			)
 		);
 
-		return '<div class="sentrygate-form-challenge" data-sentrygate-form-challenge data-expires-at="' . esc_attr( (string) SentryGate_Symbol_Challenge::expires_at( $token ) ) . '">'
+		return '<div class="sentrygate-form-challenge" data-sentrygate-form-challenge data-expires-in="' . esc_attr( (string) SentryGate_Symbol_Challenge::expires_in( $token ) ) . '">'
 			. '<input type="hidden" name="sentrygate_challenge_token" value="' . esc_attr( $token ) . '" autocomplete="off" />'
 			. '<div data-sentrygate-choice-wrap>' . $html . '</div>'
 			. '</div>';
@@ -199,7 +199,7 @@ class SentryGate_Form_Challenge {
 		wp_send_json_success(
 			array(
 				'token'     => $token,
-				'expiresAt' => SentryGate_Symbol_Challenge::expires_at( $token ),
+				'expiresIn' => SentryGate_Symbol_Challenge::expires_in( $token ),
 				'html'      => SentryGate_Symbol_Challenge::markup(
 					is_array( $data ) ? $data : array(),
 					array(

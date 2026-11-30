@@ -22,6 +22,7 @@ class SymbolChallengeTest extends TestCase {
 		$GLOBALS['sentrygate_test_audit_log']      = array();
 		$GLOBALS['sentrygate_test_siteurl']        = 'https://example.com/wp';
 		$GLOBALS['sentrygate_test_home']           = 'https://example.com';
+		$GLOBALS['sentrygate_test_ip']             = '203.0.113.10';
 	}
 
 	public function test_valid_solve(): void {
@@ -136,6 +137,65 @@ class SymbolChallengeTest extends TestCase {
 		$this->assertGreaterThan( time() + ( 29 * MINUTE_IN_SECONDS ), $exp );
 		$this->assertLessThanOrEqual( time() + SentryGate_Symbol_Challenge::LIFETIME + 1, $exp );
 		$this->assertSame( 30 * MINUTE_IN_SECONDS, SentryGate_Symbol_Challenge::LIFETIME );
+	}
+
+	public function test_expires_in_is_relative_remaining_lifetime(): void {
+		$token = SentryGate_Symbol_Challenge::create();
+		$in    = SentryGate_Symbol_Challenge::expires_in( $token );
+		$this->assertGreaterThan( 29 * MINUTE_IN_SECONDS, $in );
+		$this->assertLessThanOrEqual( SentryGate_Symbol_Challenge::LIFETIME, $in );
+
+		$expired = $this->seal_with_exp( time() - 30 );
+		$this->assertSame( 0, SentryGate_Symbol_Challenge::expires_in( $expired ) );
+	}
+
+	public function test_audit_soft_failures_throttled_per_ip(): void {
+		SentryGate_Symbol_Challenge::verify( 'not-a-token', 'x' );
+		SentryGate_Symbol_Challenge::verify( 'also-invalid', 'y' );
+		SentryGate_Symbol_Challenge::verify( '', '' );
+
+		$this->assertCount( 1, $GLOBALS['sentrygate_test_audit_log'] );
+		$this->assertSame( 'unknown', $GLOBALS['sentrygate_test_audit_log'][0]['meta']['reason'] );
+
+		// Different IP may log again.
+		$GLOBALS['sentrygate_test_ip'] = '198.51.100.20';
+		SentryGate_Symbol_Challenge::verify( 'still-invalid', 'z' );
+		$this->assertCount( 2, $GLOBALS['sentrygate_test_audit_log'] );
+	}
+
+	public function test_audit_throttle_failure_does_not_break_verify(): void {
+		$GLOBALS['sentrygate_test_transient_fail'] = true;
+
+		$token   = SentryGate_Symbol_Challenge::create();
+		$correct = $this->correct_choice_id( $token );
+		$this->assertTrue( SentryGate_Symbol_Challenge::verify( $token, $correct ) );
+
+		// Soft failures still return errors without throwing when the throttle transient fails.
+		$err = SentryGate_Symbol_Challenge::verify( 'bogus', 'x' );
+		$this->assertInstanceOf( WP_Error::class, $err );
+		$this->assertTrue( SentryGate_Symbol_Challenge::is_soft_failure( $err ) );
+	}
+
+	public function test_claim_nonce_is_atomic_via_add_option(): void {
+		$token   = SentryGate_Symbol_Challenge::create();
+		$correct = $this->correct_choice_id( $token );
+
+		$parse = new ReflectionMethod( SentryGate_Symbol_Challenge::class, 'parse' );
+		$parse->setAccessible( true );
+		$parsed = $parse->invoke( null, $token );
+		$this->assertIsArray( $parsed );
+
+		$claim = new ReflectionMethod( SentryGate_Symbol_Challenge::class, 'claim_nonce' );
+		$claim->setAccessible( true );
+
+		$this->assertTrue( $claim->invoke( null, (string) $parsed['n'], (int) $parsed['exp'] ) );
+		$this->assertFalse( $claim->invoke( null, (string) $parsed['n'], (int) $parsed['exp'] ) );
+
+		// verify() must treat the lost race / reused nonce as a soft failure.
+		$result = SentryGate_Symbol_Challenge::verify( $token, $correct );
+		$this->assertInstanceOf( WP_Error::class, $result );
+		$this->assertSame( 'sentrygate_unknown', $result->get_error_code() );
+		$this->assertTrue( SentryGate_Symbol_Challenge::is_soft_failure( $result ) );
 	}
 
 	public function test_subdirectory_install_urls(): void {
