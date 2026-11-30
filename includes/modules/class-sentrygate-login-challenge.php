@@ -528,20 +528,24 @@ class SentryGate_Login_Challenge {
 
 		$token    = isset( $_POST['sentrygate_challenge_token'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['sentrygate_challenge_token'] ) ) : '';
 		$min_time = (int) SentryGate_Options::get( 'challenge_min_time', 2 );
-		// Min-time uses the signed token iat (server clock only) — never client Date.now().
-		$age = SentryGate_Symbol_Challenge::meets_min_age( $token, $min_time );
-		if ( is_wp_error( $age ) ) {
-			$this->record_challenge_failure( $ip, '' );
-			return $age;
-		}
+		$mode     = (string) SentryGate_Options::get( 'challenge_mode', 'full' );
 
-		$mode = (string) SentryGate_Options::get( 'challenge_mode', 'full' );
+		// Signature/expiry first (soft). Min-age only for valid tokens (server iat).
 		if ( 'lightweight' === $mode ) {
+			$parsed = SentryGate_Symbol_Challenge::inspect( $token );
+			if ( is_wp_error( $parsed ) ) {
+				return $parsed;
+			}
+			$age = SentryGate_Symbol_Challenge::meets_min_age_for_payload( $parsed, $min_time );
+			if ( is_wp_error( $age ) ) {
+				$this->record_challenge_failure( $ip, '' );
+				return $age;
+			}
 			return true;
 		}
 
 		$choice = isset( $_POST['sentrygate_choice'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['sentrygate_choice'] ) ) : '';
-		$result = SentryGate_Symbol_Challenge::verify( $token, $choice );
+		$result = SentryGate_Symbol_Challenge::verify( $token, $choice, $min_time );
 		if ( is_wp_error( $result ) ) {
 			if ( ! SentryGate_Symbol_Challenge::is_soft_failure( $result ) ) {
 				$this->record_challenge_failure( $ip, '' );

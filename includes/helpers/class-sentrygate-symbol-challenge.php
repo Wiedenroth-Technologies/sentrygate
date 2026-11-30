@@ -139,53 +139,13 @@ class SentryGate_Symbol_Challenge {
 	}
 
 	/**
-	 * Server-side issue time from the signed token (iat, or exp − LIFETIME).
-	 */
-	public static function issued_at( string $token ): int {
-		$parsed = self::parse( $token );
-		if ( null === $parsed ) {
-			return 0;
-		}
-
-		if ( isset( $parsed['iat'] ) && (int) $parsed['iat'] > 0 ) {
-			return (int) $parsed['iat'];
-		}
-
-		return max( 0, (int) $parsed['exp'] - self::LIFETIME );
-	}
-
-	/**
-	 * Enforce a minimum age using only the signed token and server time.
+	 * Parse + signature check + expiry. Soft-fails for invalid/expired tokens.
+	 * Does not claim the nonce or check the answer.
 	 *
-	 * @return bool|WP_Error True when old enough.
+	 * @return array<string, mixed>|WP_Error Parsed payload or soft-failure error.
 	 */
-	public static function meets_min_age( string $token, int $min_seconds ): bool|WP_Error {
-		if ( $min_seconds <= 0 ) {
-			return true;
-		}
-
-		$iat = self::issued_at( $token );
-		if ( $iat <= 0 || ( time() - $iat ) < $min_seconds ) {
-			return new WP_Error(
-				'sentrygate_timing',
-				__( 'Please slow down a little – the form was submitted too quickly.', 'wiedenroth-technologies-sentrygate' )
-			);
-		}
-
-		return true;
-	}
-
-	/**
-	 * Verify a one-time token + choice.
-	 *
-	 * Soft failures (expired / unknown) do not consume or require server challenge state
-	 * beyond the used-nonce record for previously solved tokens.
-	 *
-	 * @return bool|WP_Error True on success.
-	 */
-	public static function verify( string $token, string $choice ): bool|WP_Error {
-		$token  = trim( $token );
-		$choice = trim( $choice );
+	public static function inspect( string $token ): array|WP_Error {
+		$token = trim( $token );
 
 		if ( '' === $token ) {
 			self::log_soft_failure( 'unknown' );
@@ -201,6 +161,77 @@ class SentryGate_Symbol_Challenge {
 		if ( (int) $parsed['exp'] < time() ) {
 			self::log_soft_failure( 'expired' );
 			return self::expired_error();
+		}
+
+		return $parsed;
+	}
+
+	/**
+	 * Server-side issue time from the signed token (iat, or exp − LIFETIME).
+	 */
+	public static function issued_at( string $token ): int {
+		$parsed = self::parse( $token );
+		if ( null === $parsed ) {
+			return 0;
+		}
+
+		return self::issued_at_from_payload( $parsed );
+	}
+
+	/**
+	 * Enforce a minimum age using only a valid signed token and server time.
+	 *
+	 * Invalid / expired tokens return the soft friendly failure (not a timing hard-fail).
+	 *
+	 * @return bool|WP_Error True when old enough.
+	 */
+	public static function meets_min_age( string $token, int $min_seconds ): bool|WP_Error {
+		$parsed = self::inspect( $token );
+		if ( is_wp_error( $parsed ) ) {
+			return $parsed;
+		}
+
+		return self::meets_min_age_for_payload( $parsed, $min_seconds );
+	}
+
+	/**
+	 * @param array<string, mixed> $parsed Parsed payload from inspect().
+	 * @return bool|WP_Error True when old enough.
+	 */
+	public static function meets_min_age_for_payload( array $parsed, int $min_seconds ): bool|WP_Error {
+		if ( $min_seconds <= 0 ) {
+			return true;
+		}
+
+		$iat = self::issued_at_from_payload( $parsed );
+		if ( $iat <= 0 || ( time() - $iat ) < $min_seconds ) {
+			return new WP_Error(
+				'sentrygate_timing',
+				__( 'Please slow down a little – the form was submitted too quickly.', 'wiedenroth-technologies-sentrygate' )
+			);
+		}
+
+		return true;
+	}
+
+	/**
+	 * Verify a one-time token + choice.
+	 *
+	 * Order: signature/expiry (soft) → optional min-age (hard) → single-use claim → answer.
+	 *
+	 * @return bool|WP_Error True on success.
+	 */
+	public static function verify( string $token, string $choice, int $min_seconds = 0 ): bool|WP_Error {
+		$choice = trim( $choice );
+
+		$parsed = self::inspect( $token );
+		if ( is_wp_error( $parsed ) ) {
+			return $parsed;
+		}
+
+		$age = self::meets_min_age_for_payload( $parsed, $min_seconds );
+		if ( is_wp_error( $age ) ) {
+			return $age;
 		}
 
 		$nonce = (string) $parsed['n'];
@@ -477,6 +508,17 @@ class SentryGate_Symbol_Challenge {
 			'expires_at' => $exp,
 			'nonce'      => (string) $parsed['n'],
 		);
+	}
+
+	/**
+	 * @param array<string, mixed> $parsed Parsed payload.
+	 */
+	private static function issued_at_from_payload( array $parsed ): int {
+		if ( isset( $parsed['iat'] ) && (int) $parsed['iat'] > 0 ) {
+			return (int) $parsed['iat'];
+		}
+
+		return max( 0, (int) $parsed['exp'] - self::LIFETIME );
 	}
 
 	private static function answer_mac( string $choice_id ): string {

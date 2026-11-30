@@ -12,6 +12,7 @@ All notable changes to SentryGate are documented in this file.
 * Login challenge JavaScript uses relative `expiresIn` (client clock at receipt), a coarse interval plus visibility/pageshow/focus checks, a 60s minimum between automatic refreshes, and stops after consecutive refresh failures.
 * Soft-failure audit rows are throttled to at most one per IP per 10 minutes; used-nonce claims use atomic `INSERT IGNORE` into the options table.
 * Challenge min-time uses signed token `iat` (server clock only); client `loaded_at` is ignored so skewed clocks cannot fail or bypass the wait after refresh.
+* Invalid/tampered tokens soft-fail before min-age (no lockout); bundled `/languages` translations gap-fill missing strings when an older WP.org language pack is present.
 
 ### Added
 

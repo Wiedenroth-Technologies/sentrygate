@@ -204,6 +204,7 @@ class SymbolChallengeTest extends TestCase {
 		$too_fast = SentryGate_Symbol_Challenge::meets_min_age( $fresh, 2 );
 		$this->assertInstanceOf( WP_Error::class, $too_fast );
 		$this->assertSame( 'sentrygate_timing', $too_fast->get_error_code() );
+		$this->assertFalse( SentryGate_Symbol_Challenge::is_soft_failure( $too_fast ) );
 
 		// Issued 5s ago on the server → passes. A forged client loaded_at is irrelevant.
 		$aged = $this->seal_with_times( time() - 5, time() + SentryGate_Symbol_Challenge::LIFETIME - 5 );
@@ -221,6 +222,40 @@ class SymbolChallengeTest extends TestCase {
 			WP_Error::class,
 			SentryGate_Symbol_Challenge::meets_min_age( SentryGate_Symbol_Challenge::create(), 2 )
 		);
+	}
+
+	public function test_tampered_or_garbage_token_is_soft_not_timing_lockout(): void {
+		$lockout_increments = 0;
+
+		$cases = array(
+			'garbage',
+			'',
+			'totally-not-a-token',
+		);
+
+		$token = SentryGate_Symbol_Challenge::create();
+		$parts = explode( '.', $token );
+		$parts[2] = str_repeat( 'b', 64 );
+		$cases[] = implode( '.', $parts );
+
+		foreach ( $cases as $bad ) {
+			// Signature/parse runs before min-age → soft failure, not "too fast".
+			$age = SentryGate_Symbol_Challenge::meets_min_age( $bad, 2 );
+			$this->assertInstanceOf( WP_Error::class, $age, 'token=' . $bad );
+			$this->assertSame( 'sentrygate_unknown', $age->get_error_code(), 'token=' . $bad );
+			$this->assertTrue( SentryGate_Symbol_Challenge::is_soft_failure( $age ), 'token=' . $bad );
+
+			$verify = SentryGate_Symbol_Challenge::verify( $bad, 'x', 2 );
+			$this->assertInstanceOf( WP_Error::class, $verify, 'token=' . $bad );
+			$this->assertTrue( SentryGate_Symbol_Challenge::is_soft_failure( $verify ), 'token=' . $bad );
+
+			// Mirrors process_challenge_post: soft failures must not bump lockout.
+			if ( ! SentryGate_Symbol_Challenge::is_soft_failure( $verify ) ) {
+				++$lockout_increments;
+			}
+		}
+
+		$this->assertSame( 0, $lockout_increments );
 	}
 
 	public function test_refreshed_challenge_has_new_iat_and_solves_after_min_age(): void {

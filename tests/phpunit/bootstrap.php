@@ -8,9 +8,12 @@
 declare(strict_types=1);
 
 define( 'ABSPATH', __DIR__ . '/../../' );
+define( 'WPINC', 'wp-includes' );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
 define( 'DAY_IN_SECONDS', 86400 );
+define( 'SENTRYGATE_PLUGIN_DIR', dirname( __DIR__, 2 ) . '/' );
+define( 'SENTRYGATE_PLUGIN_BASENAME', 'wiedenroth-technologies-sentrygate/sentrygate.php' );
 
 $GLOBALS['sentrygate_test_options']   = array();
 $GLOBALS['sentrygate_test_transients'] = array();
@@ -312,4 +315,38 @@ class SentryGate_Audit_Log {
 	}
 }
 
+if ( ! function_exists( 'load_plugin_textdomain' ) ) {
+	function load_plugin_textdomain( string $domain, bool|string $deprecated = false, string|false $plugin_rel_path = false ): bool {
+		unset( $domain, $deprecated, $plugin_rel_path );
+		return true;
+	}
+}
+
+if ( ! function_exists( 'load_textdomain' ) ) {
+	function load_textdomain( string $domain, string $mofile, ?string $locale = null ): bool {
+		$GLOBALS['sentrygate_test_loaded_textdomains'][] = array(
+			'domain' => $domain,
+			'mofile' => $mofile,
+			'locale' => $locale,
+		);
+		return is_readable( $mofile );
+	}
+}
+
+if ( ! function_exists( 'determine_locale' ) ) {
+	function determine_locale(): string {
+		return isset( $GLOBALS['sentrygate_test_locale'] ) ? (string) $GLOBALS['sentrygate_test_locale'] : 'de_DE';
+	}
+}
+
+if ( ! function_exists( 'get_locale' ) ) {
+	function get_locale(): string {
+		return determine_locale();
+	}
+}
+
+$GLOBALS['sentrygate_test_loaded_textdomains'] = array();
+$GLOBALS['sentrygate_test_locale']             = 'de_DE';
+
 require_once dirname( __DIR__, 2 ) . '/includes/helpers/class-sentrygate-symbol-challenge.php';
+require_once dirname( __DIR__, 2 ) . '/includes/class-sentrygate-i18n.php';

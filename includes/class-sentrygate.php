@@ -83,6 +83,7 @@ final class SentryGate {
 	private function define_admin_hooks(): void {
 		$i18n = new SentryGate_i18n();
 		$this->loader->add_action( 'init', $i18n, 'load_textdomain' );
+		$this->loader->add_action( 'change_locale', $i18n, 'load_textdomain' );
 
 		$this->ui->register_admin_hooks();
 
