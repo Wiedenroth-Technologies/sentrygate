@@ -2,7 +2,9 @@
 
 All notable changes to SentryGate are documented in this file.
 
-## Unreleased
+## 1.1.1 - 2026-11-30
+
+Robust symbol challenge without transients (works with object/page caches and WordPress in a subdirectory), 30-minute lifetime with automatic refresh, expired/reused/invalid challenges no longer count toward lockout, explicit no-cache headers on the login page, audit log throttling, Site Health check, and bundled German translations.
 
 ### Fixed
 
@@ -16,7 +18,7 @@ All notable changes to SentryGate are documented in this file.
 
 ### Added
 
-* Bundled German translations in `/languages` (`.mo` + `.l10n.php`) loaded via `load_plugin_textdomain` (WP.org language packs still win when present).
+* Bundled German translations in `/languages` (`.mo` + `.l10n.php`) loaded on `init`; they fill strings missing from older WP.org language packs.
 * Site Health cross-request transient probe (no false fail on fresh installs) and object-cache drop-in note.
 * Audit log entries distinguish expired vs unknown challenge tokens (`challenge_token` / `reason`).
 * PHPUnit coverage for valid solve, expired/reused/tampered tokens, transient failure, subdirectory URLs, `expiresIn`, audit throttle, atomic nonce claim, and min-age / refreshed challenges.
