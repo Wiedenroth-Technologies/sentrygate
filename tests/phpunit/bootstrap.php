@@ -367,6 +367,33 @@ class SentryGate_IP {
 }
 
 /**
+ * Rate limit stub for gate_login tests.
+ */
+class SentryGate_Rate_Limit {
+	public static function is_locked( string $ip ): bool {
+		unset( $ip );
+		return ! empty( $GLOBALS['sentrygate_test_locked'] );
+	}
+
+	public static function remaining_seconds( string $ip ): int {
+		unset( $ip );
+		return 60;
+	}
+}
+
+if ( ! function_exists( 'is_user_logged_in' ) ) {
+	function is_user_logged_in(): bool {
+		return ! empty( $GLOBALS['sentrygate_test_logged_in'] );
+	}
+}
+
+if ( ! function_exists( 'sanitize_key' ) ) {
+	function sanitize_key( string $key ): string {
+		return strtolower( preg_replace( '/[^a-z0-9_\-]/', '', $key ) ?? '' );
+	}
+}
+
+/**
  * Audit log stub used by soft-failure logging.
  */
 class SentryGate_Audit_Log {

@@ -19,7 +19,7 @@ class GateCookieTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		SentryGate_Cookie_Path::$test_jar = array();
-		unset( $_COOKIE['sentrygate_gate'] );
+		unset( $_COOKIE['sentrygate_gate'], $_REQUEST['action'], $_POST['sentrygate_gate'] );
 		$GLOBALS['sentrygate_test_options'] = array(
 			'module_login_path'       => false,
 			'header_x_frame_options'  => true,
@@ -32,17 +32,23 @@ class GateCookieTest extends TestCase {
 			'header_csp_policy'       => "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self'",
 			'header_csp_report_only'  => true,
 		);
-		$GLOBALS['sentrygate_test_is_ssl']  = false;
-		$GLOBALS['sentrygate_headers_sent'] = false;
-		$GLOBALS['pagenow']                 = 'index.php';
+		$GLOBALS['sentrygate_test_is_ssl']    = false;
+		$GLOBALS['sentrygate_headers_sent']   = false;
+		$GLOBALS['sentrygate_test_logged_in'] = false;
+		$GLOBALS['sentrygate_test_locked']    = false;
+		$GLOBALS['pagenow']                   = 'index.php';
 		SentryGate_Security_Headers::reset_sent_flag();
-		SentryGate_Security_Headers::$test_headers = array();
+		SentryGate_Security_Headers::$test_headers     = array();
+		SentryGate_Symbol_Challenge::$test_nocache_calls   = 0;
+		SentryGate_Symbol_Challenge::$test_nocache_headers = array();
 	}
 
 	protected function tearDown(): void {
-		SentryGate_Cookie_Path::$test_jar              = null;
-		SentryGate_Security_Headers::$test_headers     = null;
-		unset( $_COOKIE['sentrygate_gate'] );
+		SentryGate_Cookie_Path::$test_jar                      = null;
+		SentryGate_Security_Headers::$test_headers             = null;
+		SentryGate_Symbol_Challenge::$test_nocache_calls       = null;
+		SentryGate_Symbol_Challenge::$test_nocache_headers     = null;
+		unset( $_COOKIE['sentrygate_gate'], $_REQUEST['action'], $_POST['sentrygate_gate'] );
 		parent::tearDown();
 	}
 
@@ -131,6 +137,44 @@ class GateCookieTest extends TestCase {
 		$count = count( SentryGate_Security_Headers::$test_headers ?? array() );
 		$mod->send_headers();
 		$this->assertSame( $count, count( SentryGate_Security_Headers::$test_headers ?? array() ) );
+	}
+
+	public function test_valid_gate_skips_nocache_headers_on_login(): void {
+		$challenge = new SentryGate_Login_Challenge();
+		$issue     = new ReflectionMethod( $challenge, 'issue_gate_cookie' );
+		$issue->setAccessible( true );
+		$issue->invoke( $challenge );
+
+		SentryGate_Symbol_Challenge::$test_nocache_calls   = 0;
+		SentryGate_Symbol_Challenge::$test_nocache_headers = array();
+
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$challenge->gate_login();
+
+		$this->assertSame( 0, SentryGate_Symbol_Challenge::$test_nocache_calls );
+		$joined = implode( "\n", SentryGate_Symbol_Challenge::$test_nocache_headers ?? array() );
+		$this->assertStringNotContainsString( 'X-LiteSpeed-Cache-Control', $joined );
+		$this->assertStringNotContainsString( 'CDN-Cache-Control', $joined );
+	}
+
+	public function test_challenge_page_still_sends_nocache_headers(): void {
+		SentryGate_Symbol_Challenge::$test_nocache_calls   = 0;
+		SentryGate_Symbol_Challenge::$test_nocache_headers = array();
+
+		SentryGate_Symbol_Challenge::send_nocache_headers();
+
+		$this->assertSame( 1, SentryGate_Symbol_Challenge::$test_nocache_calls );
+		$joined = implode( "\n", SentryGate_Symbol_Challenge::$test_nocache_headers ?? array() );
+		$this->assertStringContainsString( 'X-LiteSpeed-Cache-Control: no-cache', $joined );
+		$this->assertStringContainsString( 'CDN-Cache-Control: no-store', $joined );
+
+		// render_challenge_page() still invokes send_nocache_headers() for the gate UI.
+		$source = file_get_contents( dirname( __DIR__, 2 ) . '/includes/modules/class-sentrygate-login-challenge.php' );
+		$this->assertIsString( $source );
+		$this->assertMatchesRegularExpression(
+			'/function render_challenge_page\b[\s\S]*?send_nocache_headers\s*\(/',
+			$source
+		);
 	}
 
 	public function test_gate_cookie_plus_login_headers_budget(): void {

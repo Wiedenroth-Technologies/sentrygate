@@ -67,16 +67,19 @@ class SentryGate_Login_Challenge {
 			return;
 		}
 
-		SentryGate_Symbol_Challenge::send_nocache_headers();
-
 		$ip = SentryGate_IP::get();
 		if ( SentryGate_Rate_Limit::is_locked( $ip ) ) {
 			$this->render_locked( $ip );
 		}
 
+		// Pass through to the real login form without extra cache-control headers
+		// (LiteSpeed / CDN) once the gate cookie is already valid.
 		if ( $this->has_valid_gate() ) {
 			return;
 		}
+
+		// Challenge delivery / evaluation only (keeps page caches from storing the gate).
+		SentryGate_Symbol_Challenge::send_nocache_headers();
 
 		$error   = null;
 		$method  = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_METHOD'] ) ) ) : '';
