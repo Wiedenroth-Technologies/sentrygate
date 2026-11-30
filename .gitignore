@@ -5,6 +5,7 @@ composer.phar
 # PHP CS Fixer / PHPCS caches
 .phpcs.cache
 .phpunit.result.cache
+.phpunit.cache/
 .php-cs-fixer.cache
 
 # OS / editor

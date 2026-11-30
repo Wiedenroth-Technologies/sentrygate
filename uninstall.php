@@ -42,6 +42,12 @@ $wpdb->query(
 	"DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_transient\_sentrygate\_%' OR option_name LIKE '\_transient\_timeout\_sentrygate\_%'"
 );
 
+// Used challenge nonces (options, autoload = no).
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$wpdb->query(
+	"DELETE FROM {$wpdb->options} WHERE option_name LIKE 'sentrygate\_chal\_used\_%'"
+);
+
 $sentrygate_timestamp = wp_next_scheduled( 'sentrygate_cleanup_logs' );
 if ( $sentrygate_timestamp ) {
 	wp_unschedule_event( $sentrygate_timestamp, 'sentrygate_cleanup_logs' );

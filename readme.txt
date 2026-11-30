@@ -4,7 +4,7 @@ Tags: security, 2fa, login, hardening, audit-log
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: Wiedenroth Technologies GmbH
@@ -87,6 +87,15 @@ This plugin may connect to external services as follows:
 
 == Changelog ==
 
+= 1.1.1 =
+* Robust symbol challenge without transients: works with object and page caches and with WordPress installed in a subdirectory
+* Challenges stay valid for 30 minutes and refresh automatically when a tab stays open or comes back
+* Expired, reused or invalid challenges no longer count toward the login lockout; a fresh challenge is shown instead
+* Explicit no-cache headers on the login and challenge pages (including LiteSpeed and CDN caches)
+* Audit log entries for invalid challenges are throttled per IP address
+* New Site Health check for the challenge storage
+* Bundled German translations (de_DE and de_DE_formal)
+
 = 1.1.0 =
 * Setup wizard for first activation (skippable, restartable from the overview)
 * Admin navigation follows module switches; disabled sections redirect to the overview
@@ -112,6 +121,9 @@ This plugin may connect to external services as follows:
 * Config export/import and offline QR for authenticator setup
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Fixes "Security check expired" on the login symbol challenge with caching plugins or WordPress in a subdirectory. Recommended update.
 
 = 1.1.0 =
 Admin overhaul: setup wizard, navigation follows modules, form protection only with BlockForge, and a new short description. Tested with WordPress 7.2.

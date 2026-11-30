@@ -81,7 +81,9 @@ final class SentryGate {
 	 * Register admin hooks.
 	 */
 	private function define_admin_hooks(): void {
-		// Translations for WordPress.org-hosted plugins load automatically since WP 4.6.
+		$i18n = new SentryGate_i18n();
+		$this->loader->add_action( 'init', $i18n, 'load_textdomain' );
+		$this->loader->add_action( 'change_locale', $i18n, 'load_textdomain' );
 
 		$this->ui->register_admin_hooks();
 
@@ -120,6 +122,7 @@ final class SentryGate {
 			new SentryGate_File_Hardening(),
 			new SentryGate_Audit_Log(),
 			new SentryGate_Core_Integrity(),
+			new SentryGate_Site_Health(),
 		);
 
 		foreach ( $modules as $module ) {
@@ -134,6 +137,7 @@ final class SentryGate {
 	 */
 	private function define_cron_hooks(): void {
 		$this->loader->add_action( 'sentrygate_cleanup_logs', 'SentryGate_Audit_Log', 'cleanup_expired' );
+		$this->loader->add_action( 'sentrygate_cleanup_logs', 'SentryGate_Symbol_Challenge', 'cleanup_used_nonces' );
 		$this->loader->add_action( 'sentrygate_settings_sanitized', $this, 'maybe_flush_rewrites', 10, 2 );
 	}
 

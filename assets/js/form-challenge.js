@@ -28,7 +28,7 @@
 
 	function refresh(scope) {
 		var root = rootFrom(scope);
-		if (!root || !cfg.ajaxUrl || !cfg.nonce) {
+		if (!root || !cfg.ajaxUrl) {
 			return Promise.resolve(false);
 		}
 
@@ -41,9 +41,8 @@
 
 		var body = new FormData();
 		body.append('action', 'sentrygate_form_challenge');
-		body.append('nonce', cfg.nonce);
 
-		return fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
+		return fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body, cache: 'no-store' })
 			.then(function (r) {
 				return r.json();
 			})
@@ -56,6 +55,9 @@
 				}
 				if (tokenInput && json.data.token) {
 					tokenInput.value = json.data.token;
+				}
+				if (typeof json.data.expiresIn !== 'undefined') {
+					root.setAttribute('data-expires-in', String(json.data.expiresIn));
 				}
 				if (wrap && json.data.html) {
 					wrap.innerHTML = json.data.html;
@@ -93,6 +95,15 @@
 	});
 
 	document.querySelectorAll('[data-sentrygate-form-challenge]').forEach(markSelected);
+
+	window.addEventListener('pageshow', function (event) {
+		if (!event.persisted) {
+			return;
+		}
+		document.querySelectorAll('[data-sentrygate-form-challenge]').forEach(function (root) {
+			refresh(root);
+		});
+	});
 
 	window.SentryGateFormChallenge = Object.assign({}, cfg, {
 		refresh: refresh,
