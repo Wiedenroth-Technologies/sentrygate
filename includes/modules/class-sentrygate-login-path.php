@@ -316,6 +316,10 @@ class SentryGate_Login_Path {
 			define( 'SENTRYGATE_CUSTOM_LOGIN', true );
 		}
 
+		if ( class_exists( 'SentryGate_Symbol_Challenge' ) ) {
+			SentryGate_Symbol_Challenge::send_nocache_headers();
+		}
+
 		require ABSPATH . 'wp-login.php';
 		exit;
 	}

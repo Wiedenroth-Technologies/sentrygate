@@ -87,6 +87,13 @@ This plugin may connect to external services as follows:
 
 == Changelog ==
 
+= Unreleased =
+* Symbol challenges use HMAC-signed tokens (30 min) instead of transients, with single-use nonces in the options table
+* Expired or unknown tokens no longer count toward lockout; a fresh challenge is shown
+* Auto-refresh of the login challenge after bfcache restore, long tab hide, and before expiry
+* Stronger no-cache headers on the challenge / hidden login screens
+* Site Health test for transient round-trips; audit log distinguishes expired vs unknown tokens
+
 = 1.1.0 =
 * Setup wizard for first activation (skippable, restartable from the overview)
 * Admin navigation follows module switches; disabled sections redirect to the overview

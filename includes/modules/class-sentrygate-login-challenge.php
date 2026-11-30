@@ -67,6 +67,8 @@ class SentryGate_Login_Challenge {
 			return;
 		}
 
+		SentryGate_Symbol_Challenge::send_nocache_headers();
+
 		$ip = SentryGate_IP::get();
 		if ( SentryGate_Rate_Limit::is_locked( $ip ) ) {
 			$this->render_locked( $ip );
@@ -111,11 +113,12 @@ class SentryGate_Login_Challenge {
 			is_readable( $css ) ? (string) filemtime( $css ) : SENTRYGATE_VERSION
 		);
 
+		$js = SENTRYGATE_PLUGIN_DIR . 'assets/js/login-challenge.js';
 		wp_enqueue_script(
 			'sentrygate-login-challenge',
 			SENTRYGATE_PLUGIN_URL . 'assets/js/login-challenge.js',
 			array(),
-			SENTRYGATE_VERSION,
+			is_readable( $js ) ? (string) filemtime( $js ) : SENTRYGATE_VERSION,
 			true
 		);
 
@@ -125,11 +128,11 @@ class SentryGate_Login_Challenge {
 			'sentrygate-login-challenge',
 			'SentryGateChallenge',
 			array(
-				'mode'    => $mode,
-				'token'   => $token,
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'sentrygate_challenge' ),
-				'i18n'    => array(
+				'mode'      => $mode,
+				'token'     => $token,
+				'expiresAt' => SentryGate_Symbol_Challenge::expires_at( $token ),
+				'ajaxUrl'   => $this->ajax_url(),
+				'i18n'      => array(
 					'prompt'  => __( 'Choose the symbol:', 'wiedenroth-technologies-sentrygate' ),
 					'refresh' => __( 'Other symbols', 'wiedenroth-technologies-sentrygate' ),
 					'locked'  => __( 'Too many failed attempts. Please try again later.', 'wiedenroth-technologies-sentrygate' ),
@@ -184,8 +187,8 @@ class SentryGate_Login_Challenge {
 	/**
 	 * Record failed password attempts.
 	 *
-	 * @param string          $username Username.
-	 * @param WP_Error|null   $error    Auth error.
+	 * @param string        $username Username.
+	 * @param WP_Error|null $error    Auth error.
 	 */
 	public function on_login_failed( string $username, mixed $error = null ): void {
 		if ( $this->failure_recorded ) {
@@ -209,7 +212,7 @@ class SentryGate_Login_Challenge {
 	}
 
 	/**
-	 * Create a new challenge token + server-side secrets in transient.
+	 * Create a new challenge token (HMAC-signed; no transient).
 	 */
 	public function create_challenge(): string {
 		$token = SentryGate_Symbol_Challenge::create();
@@ -220,11 +223,24 @@ class SentryGate_Login_Challenge {
 
 	/**
 	 * AJAX: mint a new challenge and return markup.
+	 *
+	 * No WordPress nonce – clients may restore a tab after the nonce expires (bfcache).
+	 * Abuse is limited by the existing IP lockout / rate limit.
 	 */
 	public function ajax_new_challenge(): void {
-		check_ajax_referer( 'sentrygate_challenge', 'nonce' );
+		$ip = SentryGate_IP::get();
+		if ( SentryGate_Rate_Limit::is_locked( $ip ) ) {
+			wp_send_json_error(
+				array(
+					'locked'    => true,
+					'remaining' => SentryGate_Rate_Limit::remaining_seconds( $ip ),
+					'message'   => __( 'Too many failed attempts. Please try again later.', 'wiedenroth-technologies-sentrygate' ),
+				)
+			);
+		}
+
 		$token = $this->create_challenge();
-		$data  = get_transient( self::TRANSIENT_PREFIX . $token );
+		$data  = SentryGate_Symbol_Challenge::get( $token );
 
 		ob_start();
 		$this->render_choice_markup( is_array( $data ) ? $data : array() );
@@ -232,8 +248,9 @@ class SentryGate_Login_Challenge {
 
 		wp_send_json_success(
 			array(
-				'token' => $token,
-				'html'  => is_string( $html ) ? $html : '',
+				'token'     => $token,
+				'expiresAt' => SentryGate_Symbol_Challenge::expires_at( $token ),
+				'html'      => is_string( $html ) ? $html : '',
 			)
 		);
 	}
@@ -242,7 +259,14 @@ class SentryGate_Login_Challenge {
 	 * AJAX: frontend bootstrap for MemberGate (and other custom login UIs).
 	 */
 	public function ajax_challenge_state(): void {
-		check_ajax_referer( 'sentrygate_challenge', 'nonce' );
+		// Optional nonce when present; do not reject solely on a stale nonce (bfcache / long-lived tabs).
+		if ( isset( $_REQUEST['nonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$nonce = sanitize_text_field( wp_unslash( (string) $_REQUEST['nonce'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( '' !== $nonce && ! wp_verify_nonce( $nonce, 'sentrygate_challenge' ) ) {
+				// Ignore stale nonce; rate limiting still applies below.
+				unset( $nonce );
+			}
+		}
 
 		$ip = SentryGate_IP::get();
 		if ( SentryGate_Rate_Limit::is_locked( $ip ) ) {
@@ -268,7 +292,7 @@ class SentryGate_Login_Challenge {
 
 		$mode  = (string) SentryGate_Options::get( 'challenge_mode', 'full' );
 		$token = $this->create_challenge();
-		$data  = get_transient( self::TRANSIENT_PREFIX . $token );
+		$data  = SentryGate_Symbol_Challenge::get( $token );
 		$html  = '';
 		if ( 'full' === $mode ) {
 			ob_start();
@@ -278,14 +302,15 @@ class SentryGate_Login_Challenge {
 
 		wp_send_json_success(
 			array(
-				'active'         => true,
-				'passed'         => false,
-				'locked'         => false,
-				'mode'           => $mode,
-				'token'          => $token,
-				'html'           => $html,
-				'completeNonce'  => wp_create_nonce( 'sentrygate_gate' ),
-				'minTime'        => (int) SentryGate_Options::get( 'challenge_min_time', 2 ),
+				'active'        => true,
+				'passed'        => false,
+				'locked'        => false,
+				'mode'          => $mode,
+				'token'         => $token,
+				'expiresAt'     => SentryGate_Symbol_Challenge::expires_at( $token ),
+				'html'          => $html,
+				'completeNonce' => wp_create_nonce( 'sentrygate_gate' ),
+				'minTime'       => (int) SentryGate_Options::get( 'challenge_min_time', 2 ),
 			)
 		);
 	}
@@ -313,11 +338,23 @@ class SentryGate_Login_Challenge {
 
 		$result = $this->process_challenge_post( $ip, true );
 		if ( is_wp_error( $result ) ) {
-			wp_send_json_error(
-				array(
-					'message' => wp_strip_all_tags( $result->get_error_message() ),
-				)
+			$payload = array(
+				'message' => wp_strip_all_tags( $result->get_error_message() ),
+				'code'    => $result->get_error_code(),
 			);
+
+			if ( SentryGate_Symbol_Challenge::is_soft_failure( $result ) ) {
+				$token = $this->create_challenge();
+				$data  = SentryGate_Symbol_Challenge::get( $token );
+				ob_start();
+				$this->render_choice_markup( is_array( $data ) ? $data : array() );
+				$payload['token']     = $token;
+				$payload['expiresAt'] = SentryGate_Symbol_Challenge::expires_at( $token );
+				$payload['html']      = (string) ob_get_clean();
+				$payload['refresh']   = true;
+			}
+
+			wp_send_json_error( $payload );
 		}
 
 		$this->issue_gate_cookie();
@@ -409,23 +446,56 @@ class SentryGate_Login_Challenge {
 		$payload = '1|' . $exp . '|' . $nonce;
 		$value   = $payload . '|' . hash_hmac( 'sha256', $payload, $this->gate_secret() );
 
-		$path   = defined( 'COOKIEPATH' ) ? (string) COOKIEPATH : '/';
+		$paths = $this->cookie_paths();
 		$domain = defined( 'COOKIE_DOMAIN' ) ? (string) COOKIE_DOMAIN : '';
 
-		setcookie(
-			self::COOKIE_GATE,
-			$value,
-			array(
-				'expires'  => 0,
-				'path'     => $path !== '' ? $path : '/',
-				'domain'   => $domain,
-				'secure'   => is_ssl(),
-				'httponly' => true,
-				'samesite' => 'Lax',
-			)
-		);
+		foreach ( $paths as $path ) {
+			setcookie(
+				self::COOKIE_GATE,
+				$value,
+				array(
+					'expires'  => 0,
+					'path'     => $path,
+					'domain'   => $domain,
+					'secure'   => is_ssl(),
+					'httponly' => true,
+					'samesite' => 'Lax',
+				)
+			);
+		}
 
 		$_COOKIE[ self::COOKIE_GATE ] = $value;
+	}
+
+	/**
+	 * Cookie paths that work for site_url != home_url (subdirectory installs).
+	 *
+	 * @return array<int, string>
+	 */
+	private function cookie_paths(): array {
+		$path      = defined( 'COOKIEPATH' ) && is_string( COOKIEPATH ) && '' !== COOKIEPATH ? COOKIEPATH : '/';
+		$site_path = defined( 'SITECOOKIEPATH' ) && is_string( SITECOOKIEPATH ) && '' !== SITECOOKIEPATH ? SITECOOKIEPATH : $path;
+
+		$paths = array( $path );
+		if ( $site_path !== $path ) {
+			$paths[] = $site_path;
+		}
+
+		return array_values( array_unique( $paths ) );
+	}
+
+	/**
+	 * admin-ajax.php URL (works when WordPress lives in a subdirectory).
+	 */
+	private function ajax_url(): string {
+		return admin_url( 'admin-ajax.php' );
+	}
+
+	/**
+	 * Form action for the gate (respects hidden login URL + subdirectory).
+	 */
+	private function gate_form_action(): string {
+		return site_url( 'wp-login.php', 'login_post' );
 	}
 
 	/**
@@ -473,7 +543,9 @@ class SentryGate_Login_Challenge {
 		$choice = isset( $_POST['sentrygate_choice'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['sentrygate_choice'] ) ) : '';
 		$result = SentryGate_Symbol_Challenge::verify( $token, $choice );
 		if ( is_wp_error( $result ) ) {
-			$this->record_challenge_failure( $ip, '' );
+			if ( ! SentryGate_Symbol_Challenge::is_soft_failure( $result ) ) {
+				$this->record_challenge_failure( $ip, '' );
+			}
 			return $result;
 		}
 
@@ -486,6 +558,8 @@ class SentryGate_Login_Challenge {
 	 * @param WP_Error|null $error Error from a failed POST.
 	 */
 	private function render_challenge_page( ?WP_Error $error ): void {
+		SentryGate_Symbol_Challenge::send_nocache_headers();
+
 		$wp_error = $error instanceof WP_Error ? $error : new WP_Error();
 		$message  = '<p class="message">' . esc_html__( 'Please briefly confirm that you are not a bot. The login will appear after that.', 'wiedenroth-technologies-sentrygate' ) . '</p>';
 
@@ -493,14 +567,17 @@ class SentryGate_Login_Challenge {
 
 		$mode  = (string) SentryGate_Options::get( 'challenge_mode', 'full' );
 		$token = isset( $GLOBALS['sentrygate_challenge_token'] ) ? (string) $GLOBALS['sentrygate_challenge_token'] : '';
-		$data  = $token ? get_transient( self::TRANSIENT_PREFIX . $token ) : false;
+		if ( '' === $token ) {
+			$token = $this->create_challenge();
+		}
+		$data = SentryGate_Symbol_Challenge::get( $token );
 		?>
-		<form name="sentrygate-gateform" id="sentrygate-gateform" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
+		<form name="sentrygate-gateform" id="sentrygate-gateform" action="<?php echo esc_url( $this->gate_form_action() ); ?>" method="post">
 			<input type="hidden" name="sentrygate_gate" value="1" />
 			<?php wp_nonce_field( 'sentrygate_gate' ); ?>
 			<?php $this->hidden_context_fields(); ?>
 
-			<div id="sentrygate-challenge" class="sentrygate-challenge" data-mode="<?php echo esc_attr( $mode ); ?>">
+			<div id="sentrygate-challenge" class="sentrygate-challenge" data-mode="<?php echo esc_attr( $mode ); ?>" data-expires-at="<?php echo esc_attr( (string) SentryGate_Symbol_Challenge::expires_at( $token ) ); ?>">
 				<div class="sentrygate-hp" aria-hidden="true">
 					<label for="sentrygate_website"><?php esc_html_e( 'Website', 'wiedenroth-technologies-sentrygate' ); ?></label>
 					<input type="text" name="sentrygate_website" id="sentrygate_website" value="" tabindex="-1" autocomplete="off" />
@@ -554,7 +631,7 @@ class SentryGate_Login_Challenge {
 	 * URL to the real login form after a successful gate.
 	 */
 	private function continue_url(): string {
-		$url = site_url( 'wp-login.php', 'login' );
+		$url  = site_url( 'wp-login.php', 'login' );
 		$keys = array( 'redirect_to', 'reauth', 'interim-login' );
 		$args = array();
 		foreach ( $keys as $key ) {
@@ -562,8 +639,8 @@ class SentryGate_Login_Challenge {
 				continue;
 			}
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized immediately below.
-			$raw          = wp_unslash( (string) $_REQUEST[ $key ] );
-			$value        = 'redirect_to' === $key ? esc_url_raw( $raw ) : sanitize_text_field( $raw );
+			$raw   = wp_unslash( (string) $_REQUEST[ $key ] );
+			$value = 'redirect_to' === $key ? esc_url_raw( $raw ) : sanitize_text_field( $raw );
 			if ( '' === $value ) {
 				continue;
 			}
@@ -578,6 +655,8 @@ class SentryGate_Login_Challenge {
 	 * @param string $ip Client IP.
 	 */
 	private function render_locked( string $ip ): void {
+		SentryGate_Symbol_Challenge::send_nocache_headers();
+
 		$secs = SentryGate_Rate_Limit::remaining_seconds( $ip );
 		login_header(
 			__( 'Locked out', 'wiedenroth-technologies-sentrygate' ),

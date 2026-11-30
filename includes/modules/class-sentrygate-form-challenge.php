@@ -93,7 +93,6 @@ class SentryGate_Form_Challenge {
 			'SentryGateFormChallenge',
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'sentrygate_form_challenge' ),
 			)
 		);
 	}
@@ -131,7 +130,7 @@ class SentryGate_Form_Challenge {
 			)
 		);
 
-		return '<div class="sentrygate-form-challenge" data-sentrygate-form-challenge>'
+		return '<div class="sentrygate-form-challenge" data-sentrygate-form-challenge data-expires-at="' . esc_attr( (string) SentryGate_Symbol_Challenge::expires_at( $token ) ) . '">'
 			. '<input type="hidden" name="sentrygate_challenge_token" value="' . esc_attr( $token ) . '" autocomplete="off" />'
 			. '<div data-sentrygate-choice-wrap>' . $html . '</div>'
 			. '</div>';
@@ -158,7 +157,9 @@ class SentryGate_Form_Challenge {
 
 		$result = SentryGate_Symbol_Challenge::verify( $token, $choice );
 		if ( is_wp_error( $result ) ) {
-			SentryGate_Rate_Limit::record_failure( $ip, '' );
+			if ( ! SentryGate_Symbol_Challenge::is_soft_failure( $result ) ) {
+				SentryGate_Rate_Limit::record_failure( $ip, '' );
+			}
 			return new WP_Error(
 				$result->get_error_code(),
 				$result->get_error_message(),
@@ -171,10 +172,11 @@ class SentryGate_Form_Challenge {
 
 	/**
 	 * AJAX: mint a fresh challenge for a form widget.
+	 *
+	 * No WordPress nonce – long-lived form pages / bfcache must still refresh.
+	 * Abuse is limited by the existing IP lockout / rate limit.
 	 */
 	public function ajax_new(): void {
-		check_ajax_referer( 'sentrygate_form_challenge', 'nonce' );
-
 		if ( ! self::is_enabled() ) {
 			wp_send_json_error( array( 'message' => __( 'Security check is turned off.', 'wiedenroth-technologies-sentrygate' ) ) );
 		}
@@ -196,8 +198,9 @@ class SentryGate_Form_Challenge {
 
 		wp_send_json_success(
 			array(
-				'token' => $token,
-				'html'  => SentryGate_Symbol_Challenge::markup(
+				'token'     => $token,
+				'expiresAt' => SentryGate_Symbol_Challenge::expires_at( $token ),
+				'html'      => SentryGate_Symbol_Challenge::markup(
 					is_array( $data ) ? $data : array(),
 					array(
 						'uid'           => $uid,

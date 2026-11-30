@@ -1555,7 +1555,28 @@ msgid "Login lockout for IP %1$s (user: %2$s)."
 msgstr ""
 
 #: includes/helpers/class-sentrygate-symbol-challenge.php:87
-msgid "Security check expired. Please reload."
+msgid "The security check had expired. Please choose the symbol again."
+msgstr ""
+
+msgid "Login challenge token expired."
+msgstr ""
+
+msgid "Login challenge token unknown or invalid."
+msgstr ""
+
+msgid "SentryGate object cache / transients"
+msgstr ""
+
+msgid "SentryGate can store short-lived data"
+msgstr ""
+
+msgid "Transients round-trip successfully. Login challenges use signed tokens and do not rely on this, but other features may."
+msgstr ""
+
+msgid "WordPress transients are not persisting"
+msgstr ""
+
+msgid "A set_transient / get_transient round-trip failed. An object-cache drop-in or aggressive cache plugin may be dropping short-lived values. SentryGate login challenges no longer depend on transients, but rate-limit helpers and other plugins might still be affected."
 msgstr ""
 
 #: includes/helpers/class-sentrygate-symbol-challenge.php:97

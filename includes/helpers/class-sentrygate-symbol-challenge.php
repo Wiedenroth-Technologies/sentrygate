@@ -3,6 +3,7 @@
  * Shared symbol-choice challenge (login + public forms).
  *
  * Fully self-hosted – no third-party requests, no image CAPTCHA.
+ * Challenges are HMAC-signed (stateless); single-use nonces live in the options table.
  *
  * @package SentryGate
  */
@@ -18,13 +19,38 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class SentryGate_Symbol_Challenge {
 
+	/**
+	 * Legacy transient prefix (kept for uninstall/cleanup compatibility).
+	 */
 	public const TRANSIENT_PREFIX = 'sentrygate_chal_';
 
 	/**
-	 * Create a new challenge token and store the correct choice server-side.
+	 * Options-table prefix for consumed challenge nonces (autoload = no).
+	 */
+	public const USED_OPTION_PREFIX = 'sentrygate_chal_used_';
+
+	/**
+	 * Challenge lifetime in seconds.
+	 */
+	public const LIFETIME = 30 * MINUTE_IN_SECONDS;
+
+	/**
+	 * Soft-failure error codes that must not count toward lockout.
+	 *
+	 * @var array<int, string>
+	 */
+	private const SOFT_ERROR_CODES = array(
+		'sentrygate_expired',
+		'sentrygate_unknown',
+	);
+
+	/**
+	 * Create a new challenge and return an HMAC-signed token.
+	 *
+	 * The token encodes prompt, choices, answer HMAC, expiry and a random nonce.
+	 * No transient / object-cache write is required for validation.
 	 */
 	public static function create(): string {
-		$token   = bin2hex( random_bytes( 16 ) );
 		$catalog = self::symbols();
 		$keys    = array_keys( $catalog );
 		shuffle( $keys );
@@ -47,49 +73,95 @@ class SentryGate_Symbol_Challenge {
 
 		shuffle( $choices );
 
-		$data = array(
-			'correct_id' => $correct_id,
-			'prompt'     => $catalog[ $correct_key ]['label'],
-			'choices'    => $choices,
-			'created'    => time(),
+		$exp   = time() + self::LIFETIME;
+		$nonce = bin2hex( random_bytes( 16 ) );
+
+		$payload = array(
+			'v'   => 1,
+			'exp' => $exp,
+			'n'   => $nonce,
+			'a'   => self::answer_mac( $correct_id ),
+			'p'   => $catalog[ $correct_key ]['label'],
+			'c'   => array_map(
+				static function ( array $choice ): array {
+					return array(
+						'k' => (string) $choice['key'],
+						'i' => (string) $choice['id'],
+					);
+				},
+				$choices
+			),
 		);
 
-		set_transient( self::TRANSIENT_PREFIX . $token, $data, 10 * MINUTE_IN_SECONDS );
-
-		return $token;
+		return self::seal( $payload );
 	}
 
 	/**
-	 * Challenge payload for a token, or null if missing/expired.
+	 * Challenge payload for a token, or null if missing / invalid / expired.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return array{correct_id?: string, prompt: string, choices: array<int, array{key: string, id: string}>, created: int, expires_at: int, nonce: string}|null
 	 */
 	public static function get( string $token ): ?array {
-		if ( '' === $token ) {
+		$parsed = self::parse( $token );
+		if ( null === $parsed ) {
 			return null;
 		}
 
-		$data = get_transient( self::TRANSIENT_PREFIX . $token );
+		if ( (int) $parsed['exp'] < time() ) {
+			return null;
+		}
 
-		return is_array( $data ) ? $data : null;
+		return self::to_public_data( $parsed );
 	}
 
 	/**
-	 * Verify a one-time token + choice. Always consumes a found challenge.
+	 * Expiry unix timestamp encoded in a token, or 0 if unreadable.
+	 */
+	public static function expires_at( string $token ): int {
+		$parsed = self::parse( $token );
+		return null === $parsed ? 0 : (int) $parsed['exp'];
+	}
+
+	/**
+	 * Verify a one-time token + choice.
+	 *
+	 * Soft failures (expired / unknown) do not consume or require server challenge state
+	 * beyond the used-nonce record for previously solved tokens.
 	 *
 	 * @return bool|WP_Error True on success.
 	 */
 	public static function verify( string $token, string $choice ): bool|WP_Error {
-		$data = self::get( $token );
-		if ( null === $data || empty( $data['correct_id'] ) ) {
-			return new WP_Error(
-				'sentrygate_expired',
-				__( 'Security check expired. Please reload.', 'wiedenroth-technologies-sentrygate' )
-			);
+		$token  = trim( $token );
+		$choice = trim( $choice );
+
+		if ( '' === $token ) {
+			self::log_soft_failure( 'unknown' );
+			return self::unknown_error();
 		}
 
-		$passed = '' !== $choice && hash_equals( (string) $data['correct_id'], $choice );
-		delete_transient( self::TRANSIENT_PREFIX . $token );
+		$parsed = self::parse( $token );
+		if ( null === $parsed ) {
+			self::log_soft_failure( 'unknown' );
+			return self::unknown_error();
+		}
+
+		if ( (int) $parsed['exp'] < time() ) {
+			self::log_soft_failure( 'expired' );
+			return self::expired_error();
+		}
+
+		$nonce = (string) $parsed['n'];
+		if ( self::is_nonce_used( $nonce ) ) {
+			self::log_soft_failure( 'unknown' );
+			return self::unknown_error();
+		}
+
+		$answer_mac = (string) $parsed['a'];
+		$passed     = '' !== $choice && hash_equals( $answer_mac, self::answer_mac( $choice ) );
+
+		// Mark nonce used only after a cryptographic check against a valid token,
+		// so wrong answers cannot be retried with the same token.
+		self::mark_nonce_used( $nonce, (int) $parsed['exp'] );
 
 		if ( ! $passed ) {
 			return new WP_Error(
@@ -99,6 +171,44 @@ class SentryGate_Symbol_Challenge {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Whether a verify() error should skip lockout accounting.
+	 */
+	public static function is_soft_failure( WP_Error $error ): bool {
+		return in_array( $error->get_error_code(), self::SOFT_ERROR_CODES, true );
+	}
+
+	/**
+	 * Delete expired used-nonce option rows (cron / Site Health helpers).
+	 */
+	public static function cleanup_used_nonces(): void {
+		global $wpdb;
+
+		$like = $wpdb->esc_like( self::USED_OPTION_PREFIX ) . '%';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$like
+			),
+			ARRAY_A
+		);
+
+		if ( ! is_array( $rows ) ) {
+			return;
+		}
+
+		$now = time();
+		foreach ( $rows as $row ) {
+			$name = isset( $row['option_name'] ) ? (string) $row['option_name'] : '';
+			$exp  = isset( $row['option_value'] ) ? (int) $row['option_value'] : 0;
+			if ( '' === $name || $exp >= $now ) {
+				continue;
+			}
+			delete_option( $name );
+		}
 	}
 
 	/**
@@ -204,6 +314,205 @@ class SentryGate_Symbol_Challenge {
 				'svg'   => self::svg_globe(),
 			),
 		);
+	}
+
+	/**
+	 * Send cache-busting headers and define common page-cache constants.
+	 */
+	public static function send_nocache_headers(): void {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		if ( ! defined( 'DONOTCACHEDB' ) ) {
+			define( 'DONOTCACHEDB', true );
+		}
+		if ( ! defined( 'DONOTMINIFY' ) ) {
+			define( 'DONOTMINIFY', true );
+		}
+
+		nocache_headers();
+
+		if ( ! headers_sent() ) {
+			header( 'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0' );
+			header( 'Pragma: no-cache' );
+			header( 'X-LiteSpeed-Cache-Control: no-cache' );
+			header( 'CDN-Cache-Control: no-store' );
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $payload Payload.
+	 */
+	private static function seal( array $payload ): string {
+		$json = wp_json_encode( $payload );
+		if ( ! is_string( $json ) || '' === $json ) {
+			return '';
+		}
+
+		$body = self::b64url_encode( $json );
+		$sig  = hash_hmac( 'sha256', $body, self::signing_key() );
+
+		return '1.' . $body . '.' . $sig;
+	}
+
+	/**
+	 * @return array<string, mixed>|null
+	 */
+	private static function parse( string $token ): ?array {
+		$parts = explode( '.', $token );
+		if ( 3 !== count( $parts ) ) {
+			return null;
+		}
+
+		[ $version, $body, $sig ] = $parts;
+		if ( '1' !== $version || '' === $body || '' === $sig ) {
+			return null;
+		}
+
+		$expected = hash_hmac( 'sha256', $body, self::signing_key() );
+		if ( ! hash_equals( $expected, $sig ) ) {
+			return null;
+		}
+
+		$json = self::b64url_decode( $body );
+		if ( null === $json ) {
+			return null;
+		}
+
+		$data = json_decode( $json, true );
+		if ( ! is_array( $data ) ) {
+			return null;
+		}
+
+		if ( empty( $data['n'] ) || empty( $data['a'] ) || empty( $data['exp'] ) || empty( $data['c'] ) || ! is_array( $data['c'] ) ) {
+			return null;
+		}
+
+		if ( ! preg_match( '/^[a-f0-9]{32}$/', (string) $data['n'] ) ) {
+			return null;
+		}
+
+		return $data;
+	}
+
+	/**
+	 * @param array<string, mixed> $parsed Parsed payload.
+	 * @return array{prompt: string, choices: array<int, array{key: string, id: string}>, created: int, expires_at: int, nonce: string}
+	 */
+	private static function to_public_data( array $parsed ): array {
+		$choices = array();
+		foreach ( $parsed['c'] as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$key = isset( $row['k'] ) ? (string) $row['k'] : '';
+			$id  = isset( $row['i'] ) ? (string) $row['i'] : '';
+			if ( '' === $key || '' === $id ) {
+				continue;
+			}
+			$choices[] = array(
+				'key' => $key,
+				'id'  => $id,
+			);
+		}
+
+		$exp = (int) $parsed['exp'];
+
+		return array(
+			'prompt'     => isset( $parsed['p'] ) ? (string) $parsed['p'] : '',
+			'choices'    => $choices,
+			'created'    => max( 0, $exp - self::LIFETIME ),
+			'expires_at' => $exp,
+			'nonce'      => (string) $parsed['n'],
+		);
+	}
+
+	private static function answer_mac( string $choice_id ): string {
+		return hash_hmac( 'sha256', $choice_id, self::signing_key() );
+	}
+
+	private static function signing_key(): string {
+		return wp_salt( 'auth' ) . '|sentrygate_chal_v1';
+	}
+
+	private static function used_option_name( string $nonce ): string {
+		return self::USED_OPTION_PREFIX . $nonce;
+	}
+
+	private static function is_nonce_used( string $nonce ): bool {
+		$value = get_option( self::used_option_name( $nonce ), false );
+		if ( false === $value ) {
+			return false;
+		}
+
+		$exp = (int) $value;
+		if ( $exp < time() ) {
+			delete_option( self::used_option_name( $nonce ) );
+			return false;
+		}
+
+		return true;
+	}
+
+	private static function mark_nonce_used( string $nonce, int $exp ): void {
+		$option = self::used_option_name( $nonce );
+		// Autoload must stay off – these rows are short-lived and numerous.
+		if ( false === get_option( $option, false ) ) {
+			add_option( $option, (string) $exp, '', false );
+			return;
+		}
+		update_option( $option, (string) $exp, false );
+	}
+
+	private static function expired_error(): WP_Error {
+		return new WP_Error(
+			'sentrygate_expired',
+			__( 'The security check had expired. Please choose the symbol again.', 'wiedenroth-technologies-sentrygate' )
+		);
+	}
+
+	private static function unknown_error(): WP_Error {
+		return new WP_Error(
+			'sentrygate_unknown',
+			__( 'The security check had expired. Please choose the symbol again.', 'wiedenroth-technologies-sentrygate' )
+		);
+	}
+
+	/**
+	 * @param string $reason expired|unknown.
+	 */
+	private static function log_soft_failure( string $reason ): void {
+		if ( ! class_exists( 'SentryGate_Audit_Log' ) ) {
+			return;
+		}
+
+		$message = 'expired' === $reason
+			? __( 'Login challenge token expired.', 'wiedenroth-technologies-sentrygate' )
+			: __( 'Login challenge token unknown or invalid.', 'wiedenroth-technologies-sentrygate' );
+
+		SentryGate_Audit_Log::log(
+			'challenge_token',
+			'info',
+			$message,
+			array(
+				'reason' => $reason,
+			)
+		);
+	}
+
+	private static function b64url_encode( string $raw ): string {
+		return rtrim( strtr( base64_encode( $raw ), '+/', '-_' ), '=' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- URL-safe token transport.
+	}
+
+	private static function b64url_decode( string $data ): ?string {
+		$padded = strtr( $data, '-_', '+/' );
+		$pad    = strlen( $padded ) % 4;
+		if ( $pad > 0 ) {
+			$padded .= str_repeat( '=', 4 - $pad );
+		}
+
+		$raw = base64_decode( $padded, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- URL-safe token transport.
+		return false === $raw ? null : $raw;
 	}
 
 	private static function svg( string $inner ): string {

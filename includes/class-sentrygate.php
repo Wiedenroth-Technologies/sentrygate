@@ -120,6 +120,7 @@ final class SentryGate {
 			new SentryGate_File_Hardening(),
 			new SentryGate_Audit_Log(),
 			new SentryGate_Core_Integrity(),
+			new SentryGate_Site_Health(),
 		);
 
 		foreach ( $modules as $module ) {
@@ -134,6 +135,7 @@ final class SentryGate {
 	 */
 	private function define_cron_hooks(): void {
 		$this->loader->add_action( 'sentrygate_cleanup_logs', 'SentryGate_Audit_Log', 'cleanup_expired' );
+		$this->loader->add_action( 'sentrygate_cleanup_logs', 'SentryGate_Symbol_Challenge', 'cleanup_used_nonces' );
 		$this->loader->add_action( 'sentrygate_settings_sanitized', $this, 'maybe_flush_rewrites', 10, 2 );
 	}
 

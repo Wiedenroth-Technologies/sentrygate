@@ -1,19 +1,15 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: SentryGate 1.1.0
-"
+"Project-Id-Version: SentryGate 1.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
-"Language-Team: German
-"
+"Language-Team: German\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-27T12:17:51+00:00\n"
-"PO-Revision-Date: 2026-11-27 12:00+0000
-"
-"Language: de_DE
-"
+"PO-Revision-Date: 2026-11-30 12:00+0000\n"
+"Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: GlotPress/4.1.0\n"
 
@@ -425,9 +421,41 @@ msgstr "Sicherheitsprüfung"
 msgid "Please choose the correct symbol."
 msgstr "Bitte das richtige Symbol wählen."
 
-#: includes/helpers/class-sentrygate-symbol-challenge.php:87
-msgid "Security check expired. Please reload."
-msgstr "Sicherheitsprüfung abgelaufen. Bitte neu laden."
+#: includes/helpers/class-sentrygate-symbol-challenge.php
+msgid "The security check had expired. Please choose the symbol again."
+msgstr "Die Sicherheitsprüfung war abgelaufen. Bitte wähle das Symbol erneut."
+
+#: includes/helpers/class-sentrygate-symbol-challenge.php
+msgid "Login challenge token expired."
+msgstr "Login-Challenge-Token abgelaufen."
+
+#: includes/helpers/class-sentrygate-symbol-challenge.php
+msgid "Login challenge token unknown or invalid."
+msgstr "Login-Challenge-Token unbekannt oder ungültig."
+
+#: includes/modules/class-sentrygate-site-health.php
+msgid "SentryGate object cache / transients"
+msgstr "SentryGate Object-Cache / Transients"
+
+#: includes/modules/class-sentrygate-site-health.php
+msgid "SentryGate can store short-lived data"
+msgstr "SentryGate kann kurzlebige Daten speichern"
+
+#: includes/modules/class-sentrygate-site-health.php
+msgid "Security"
+msgstr "Sicherheit"
+
+#: includes/modules/class-sentrygate-site-health.php
+msgid "Transients round-trip successfully. Login challenges use signed tokens and do not rely on this, but other features may."
+msgstr "Transients funktionieren korrekt. Login-Challenges nutzen signierte Tokens und hängen nicht davon ab; andere Funktionen möglicherweise schon."
+
+#: includes/modules/class-sentrygate-site-health.php
+msgid "WordPress transients are not persisting"
+msgstr "WordPress-Transients bleiben nicht erhalten"
+
+#: includes/modules/class-sentrygate-site-health.php
+msgid "A set_transient / get_transient round-trip failed. An object-cache drop-in or aggressive cache plugin may be dropping short-lived values. SentryGate login challenges no longer depend on transients, but rate-limit helpers and other plugins might still be affected."
+msgstr "Ein set_transient-/get_transient-Roundtrip ist fehlgeschlagen. Ein Object-Cache-Drop-in oder aggressives Cache-Plugin verwirft möglicherweise kurzlebige Werte. SentryGate-Login-Challenges hängen nicht mehr von Transients ab; Rate-Limit-Helfer und andere Plugins können dennoch betroffen sein."
 
 #: includes/class-sentrygate-admin-ui.php:614
 msgid "A product of"
