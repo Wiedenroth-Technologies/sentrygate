@@ -526,12 +526,13 @@ class SentryGate_Login_Challenge {
 			return new WP_Error( 'sentrygate_bot', __( 'Security check failed.', 'wiedenroth-technologies-sentrygate' ) );
 		}
 
-		$loaded_at = isset( $_POST['sentrygate_loaded_at'] ) ? absint( wp_unslash( $_POST['sentrygate_loaded_at'] ) ) : 0;
-		$min_time  = (int) SentryGate_Options::get( 'challenge_min_time', 2 );
-		// Do not skip a missing/invalid timing field – otherwise the minimum wait can be bypassed.
-		if ( $min_time > 0 && ( $loaded_at <= 0 || ( time() - $loaded_at ) < $min_time ) ) {
+		$token    = isset( $_POST['sentrygate_challenge_token'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['sentrygate_challenge_token'] ) ) : '';
+		$min_time = (int) SentryGate_Options::get( 'challenge_min_time', 2 );
+		// Min-time uses the signed token iat (server clock only) — never client Date.now().
+		$age = SentryGate_Symbol_Challenge::meets_min_age( $token, $min_time );
+		if ( is_wp_error( $age ) ) {
 			$this->record_challenge_failure( $ip, '' );
-			return new WP_Error( 'sentrygate_timing', __( 'Please slow down a little – the form was submitted too quickly.', 'wiedenroth-technologies-sentrygate' ) );
+			return $age;
 		}
 
 		$mode = (string) SentryGate_Options::get( 'challenge_mode', 'full' );
@@ -539,7 +540,6 @@ class SentryGate_Login_Challenge {
 			return true;
 		}
 
-		$token  = isset( $_POST['sentrygate_challenge_token'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['sentrygate_challenge_token'] ) ) : '';
 		$choice = isset( $_POST['sentrygate_choice'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['sentrygate_choice'] ) ) : '';
 		$result = SentryGate_Symbol_Challenge::verify( $token, $choice );
 		if ( is_wp_error( $result ) ) {
@@ -583,7 +583,6 @@ class SentryGate_Login_Challenge {
 					<input type="text" name="sentrygate_website" id="sentrygate_website" value="" tabindex="-1" autocomplete="off" />
 				</div>
 				<input type="hidden" name="sentrygate_challenge_token" id="sentrygate_challenge_token" value="<?php echo esc_attr( $token ); ?>" />
-				<input type="hidden" name="sentrygate_loaded_at" id="sentrygate_loaded_at" value="<?php echo esc_attr( (string) time() ); ?>" />
 
 				<?php if ( 'full' === $mode ) : ?>
 					<div id="sentrygate-choice-wrap">

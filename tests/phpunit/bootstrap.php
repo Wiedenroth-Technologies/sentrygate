@@ -205,6 +205,85 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_cache_delete' ) ) {
+	function wp_cache_delete( mixed $key, string $group = '' ): bool {
+		unset( $key, $group );
+		return true;
+	}
+}
+
+/**
+ * Minimal $wpdb stub with INSERT IGNORE semantics for options.
+ */
+class wpdb {
+	/** @var string */
+	public string $options = 'wp_options';
+
+	/**
+	 * @param mixed ...$args Args.
+	 */
+	public function prepare( string $query, mixed ...$args ): string {
+		foreach ( $args as $arg ) {
+			$pos = strpos( $query, '%s' );
+			if ( false === $pos ) {
+				$pos = strpos( $query, '%d' );
+			}
+			if ( false === $pos ) {
+				break;
+			}
+			$placeholder = substr( $query, $pos, 2 );
+			$repl        = '%d' === $placeholder ? (string) (int) $arg : "'" . addslashes( (string) $arg ) . "'";
+			$query       = substr_replace( $query, $repl, $pos, 2 );
+		}
+		return $query;
+	}
+
+	public function get_var( string $query ): mixed {
+		if ( preg_match( "/option_name = '([^']+)'/", $query, $m ) ) {
+			$name = stripslashes( $m[1] );
+			return array_key_exists( $name, $GLOBALS['sentrygate_test_options'] )
+				? (string) $GLOBALS['sentrygate_test_options'][ $name ]
+				: null;
+		}
+		return null;
+	}
+
+	/**
+	 * @param array<string, mixed> $where Where.
+	 * @param array<int, string>|null $where_format Format.
+	 */
+	public function delete( string $table, array $where, ?array $where_format = null ): int {
+		unset( $table, $where_format );
+		if ( isset( $where['option_name'] ) ) {
+			$name = (string) $where['option_name'];
+			if ( array_key_exists( $name, $GLOBALS['sentrygate_test_options'] ) ) {
+				unset( $GLOBALS['sentrygate_test_options'][ $name ] );
+				return 1;
+			}
+		}
+		return 0;
+	}
+
+	public function query( string $query ): int|false {
+		if ( preg_match(
+			"/INSERT IGNORE INTO .*? \(option_name, option_value, autoload\) VALUES \('([^']+)', '([^']*)', '([^']*)'\)/s",
+			$query,
+			$m
+		) ) {
+			$name  = stripslashes( $m[1] );
+			$value = stripslashes( $m[2] );
+			if ( array_key_exists( $name, $GLOBALS['sentrygate_test_options'] ) ) {
+				return 0;
+			}
+			$GLOBALS['sentrygate_test_options'][ $name ] = $value;
+			return 1;
+		}
+		return false;
+	}
+}
+
+$GLOBALS['wpdb'] = new wpdb();
+
 /**
  * IP stub for audit throttle tests.
  */

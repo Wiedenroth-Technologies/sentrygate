@@ -16,7 +16,6 @@
 	var cfg = SentryGateChallenge;
 	var root = document.getElementById('sentrygate-challenge');
 	var tokenInput = document.getElementById('sentrygate_challenge_token');
-	var loadedAtInput = document.getElementById('sentrygate_loaded_at');
 	var wrap = document.getElementById('sentrygate-choice-wrap');
 
 	var refreshing = false;
@@ -79,9 +78,6 @@
 		}
 		if (typeof data.expiresIn !== 'undefined') {
 			setDeadlineFromExpiresIn(data.expiresIn);
-		}
-		if (loadedAtInput) {
-			loadedAtInput.value = String(Math.floor(Date.now() / 1000));
 		}
 		if (data.html) {
 			wrap.innerHTML = data.html;

@@ -91,6 +91,7 @@ This plugin may connect to external services as follows:
 * Symbol challenges use HMAC-signed tokens (30 min) instead of transients, with single-use nonces in the options table
 * Expired or unknown tokens no longer count toward lockout; a fresh challenge is shown
 * Auto-refresh uses relative expiresIn, a coarse interval, visibility/focus checks, and a 60s minimum gap
+* Min-time check uses signed token iat (not client clock); bundled German translations in /languages
 * Stronger no-cache headers on the challenge / hidden login screens
 * Site Health cross-request transient probe; soft-failure audit rows throttled per IP
 

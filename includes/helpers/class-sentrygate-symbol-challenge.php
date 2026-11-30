@@ -73,11 +73,13 @@ class SentryGate_Symbol_Challenge {
 
 		shuffle( $choices );
 
-		$exp   = time() + self::LIFETIME;
+		$iat   = time();
+		$exp   = $iat + self::LIFETIME;
 		$nonce = bin2hex( random_bytes( 16 ) );
 
 		$payload = array(
 			'v'   => 1,
+			'iat' => $iat,
 			'exp' => $exp,
 			'n'   => $nonce,
 			'a'   => self::answer_mac( $correct_id ),
@@ -137,6 +139,43 @@ class SentryGate_Symbol_Challenge {
 	}
 
 	/**
+	 * Server-side issue time from the signed token (iat, or exp − LIFETIME).
+	 */
+	public static function issued_at( string $token ): int {
+		$parsed = self::parse( $token );
+		if ( null === $parsed ) {
+			return 0;
+		}
+
+		if ( isset( $parsed['iat'] ) && (int) $parsed['iat'] > 0 ) {
+			return (int) $parsed['iat'];
+		}
+
+		return max( 0, (int) $parsed['exp'] - self::LIFETIME );
+	}
+
+	/**
+	 * Enforce a minimum age using only the signed token and server time.
+	 *
+	 * @return bool|WP_Error True when old enough.
+	 */
+	public static function meets_min_age( string $token, int $min_seconds ): bool|WP_Error {
+		if ( $min_seconds <= 0 ) {
+			return true;
+		}
+
+		$iat = self::issued_at( $token );
+		if ( $iat <= 0 || ( time() - $iat ) < $min_seconds ) {
+			return new WP_Error(
+				'sentrygate_timing',
+				__( 'Please slow down a little – the form was submitted too quickly.', 'wiedenroth-technologies-sentrygate' )
+			);
+		}
+
+		return true;
+	}
+
+	/**
 	 * Verify a one-time token + choice.
 	 *
 	 * Soft failures (expired / unknown) do not consume or require server challenge state
@@ -166,7 +205,7 @@ class SentryGate_Symbol_Challenge {
 
 		$nonce = (string) $parsed['n'];
 
-		// Atomic single-use lock: add_option fails when the row already exists.
+		// Atomic single-use lock: INSERT IGNORE into options (unique option_name).
 		if ( ! self::claim_nonce( $nonce, (int) $parsed['exp'] ) ) {
 			self::log_soft_failure( 'unknown' );
 			return self::unknown_error();
@@ -429,11 +468,12 @@ class SentryGate_Symbol_Challenge {
 		}
 
 		$exp = (int) $parsed['exp'];
+		$iat = isset( $parsed['iat'] ) ? (int) $parsed['iat'] : max( 0, $exp - self::LIFETIME );
 
 		return array(
 			'prompt'     => isset( $parsed['p'] ) ? (string) $parsed['p'] : '',
 			'choices'    => $choices,
-			'created'    => max( 0, $exp - self::LIFETIME ),
+			'created'    => $iat,
 			'expires_at' => $exp,
 			'nonce'      => (string) $parsed['n'],
 		);
@@ -452,19 +492,46 @@ class SentryGate_Symbol_Challenge {
 	}
 
 	/**
-	 * Claim a nonce via add_option (autoload = no). False = already used / lost race.
+	 * Claim a nonce via INSERT IGNORE into the options table (autoload = no).
+	 *
+	 * @return bool True when this request won the insert; false if already used / lost race.
 	 */
 	private static function claim_nonce( string $nonce, int $exp ): bool {
-		$option   = self::used_option_name( $nonce );
-		$existing = get_option( $option, false );
+		global $wpdb;
 
-		// Drop expired leftovers so a new challenge with a recycled option name can proceed.
-		if ( false !== $existing && (int) $existing < time() ) {
-			delete_option( $option );
+		$option = self::used_option_name( $nonce );
+
+		// Drop expired leftovers so a recycled option_name can be claimed again.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$existing = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT option_value FROM {$wpdb->options} WHERE option_name = %s LIMIT 1",
+				$option
+			)
+		);
+		if ( null !== $existing && '' !== $existing && (int) $existing < time() ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->delete( $wpdb->options, array( 'option_name' => $option ), array( '%s' ) );
+			if ( function_exists( 'wp_cache_delete' ) ) {
+				wp_cache_delete( $option, 'options' );
+			}
 		}
 
-		// add_option is atomic in MySQL for a unique option_name.
-		return (bool) add_option( $option, (string) $exp, '', false );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$inserted = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, %s)",
+				$option,
+				(string) $exp,
+				'no'
+			)
+		);
+
+		if ( 1 === (int) $inserted && function_exists( 'wp_cache_delete' ) ) {
+			wp_cache_delete( $option, 'options' );
+		}
+
+		return 1 === (int) $inserted;
 	}
 
 	private static function expired_error(): WP_Error {

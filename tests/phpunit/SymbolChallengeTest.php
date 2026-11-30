@@ -176,7 +176,7 @@ class SymbolChallengeTest extends TestCase {
 		$this->assertTrue( SentryGate_Symbol_Challenge::is_soft_failure( $err ) );
 	}
 
-	public function test_claim_nonce_is_atomic_via_add_option(): void {
+	public function test_claim_nonce_is_atomic_via_insert_ignore(): void {
 		$token   = SentryGate_Symbol_Challenge::create();
 		$correct = $this->correct_choice_id( $token );
 
@@ -196,6 +196,48 @@ class SymbolChallengeTest extends TestCase {
 		$this->assertInstanceOf( WP_Error::class, $result );
 		$this->assertSame( 'sentrygate_unknown', $result->get_error_code() );
 		$this->assertTrue( SentryGate_Symbol_Challenge::is_soft_failure( $result ) );
+	}
+
+	public function test_min_age_uses_token_iat_not_client_clock(): void {
+		// Fresh token is too young for a 2s minimum (server clock).
+		$fresh    = SentryGate_Symbol_Challenge::create();
+		$too_fast = SentryGate_Symbol_Challenge::meets_min_age( $fresh, 2 );
+		$this->assertInstanceOf( WP_Error::class, $too_fast );
+		$this->assertSame( 'sentrygate_timing', $too_fast->get_error_code() );
+
+		// Issued 5s ago on the server → passes. A forged client loaded_at is irrelevant.
+		$aged = $this->seal_with_times( time() - 5, time() + SentryGate_Symbol_Challenge::LIFETIME - 5 );
+		$this->assertTrue( SentryGate_Symbol_Challenge::meets_min_age( $aged, 2 ) );
+
+		// Clock ahead / refreshed challenge: new token still has a fresh server iat.
+		$refreshed = SentryGate_Symbol_Challenge::create();
+		$this->assertInstanceOf(
+			WP_Error::class,
+			SentryGate_Symbol_Challenge::meets_min_age( $refreshed, 2 )
+		);
+
+		// Clock behind cannot skip the wait — only signed iat counts.
+		$this->assertInstanceOf(
+			WP_Error::class,
+			SentryGate_Symbol_Challenge::meets_min_age( SentryGate_Symbol_Challenge::create(), 2 )
+		);
+	}
+
+	public function test_refreshed_challenge_has_new_iat_and_solves_after_min_age(): void {
+		$first = SentryGate_Symbol_Challenge::create();
+		$this->assertGreaterThan( 0, SentryGate_Symbol_Challenge::issued_at( $first ) );
+
+		// AJAX refresh mints a new token with a new server iat.
+		$second = SentryGate_Symbol_Challenge::create();
+		$this->assertGreaterThanOrEqual(
+			SentryGate_Symbol_Challenge::issued_at( $first ),
+			SentryGate_Symbol_Challenge::issued_at( $second )
+		);
+
+		$aged    = $this->seal_with_times( time() - 3, time() + SentryGate_Symbol_Challenge::LIFETIME - 3 );
+		$correct = $this->correct_choice_id( $aged );
+		$this->assertTrue( SentryGate_Symbol_Challenge::meets_min_age( $aged, 2 ) );
+		$this->assertTrue( SentryGate_Symbol_Challenge::verify( $aged, $correct ) );
 	}
 
 	public function test_subdirectory_install_urls(): void {
@@ -243,11 +285,19 @@ class SymbolChallengeTest extends TestCase {
 	 * Build a valid token that is already expired.
 	 */
 	private function seal_with_exp( int $exp ): string {
+		return $this->seal_with_times( $exp - SentryGate_Symbol_Challenge::LIFETIME, $exp );
+	}
+
+	/**
+	 * Build a valid token with explicit iat/exp (server times).
+	 */
+	private function seal_with_times( int $iat, int $exp ): string {
 		$fresh = SentryGate_Symbol_Challenge::create();
 		$parse = new ReflectionMethod( SentryGate_Symbol_Challenge::class, 'parse' );
 		$parse->setAccessible( true );
-		$parsed         = $parse->invoke( null, $fresh );
-		$parsed['exp']  = $exp;
+		$parsed        = $parse->invoke( null, $fresh );
+		$parsed['iat'] = $iat;
+		$parsed['exp'] = $exp;
 
 		$seal = new ReflectionMethod( SentryGate_Symbol_Challenge::class, 'seal' );
 		$seal->setAccessible( true );
