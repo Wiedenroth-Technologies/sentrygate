@@ -25,7 +25,7 @@ if ( ! function_exists( 'sentrygate_render_integrity_result' ) ) {
 		if ( null === $last ) {
 			echo '<div class="' . esc_attr( $ui->cls( 'card' ) ) . '">';
 			echo '<div class="' . esc_attr( $ui->cls( 'empty' ) ) . '">';
-			echo '<div class="' . esc_attr( $ui->cls( 'empty__icon' ) ) . '" aria-hidden="true">◇</div>';
+			SentryGate_Admin::empty_icon( $ui, 'shield-check' );
 			echo '<h2 class="' . esc_attr( $ui->cls( 'empty__title' ) ) . '">' . esc_html__( 'No check yet', 'wiedenroth-technologies-sentrygate' ) . '</h2>';
 			echo '<p class="' . esc_attr( $ui->cls( 'empty__text' ) ) . '">';
 			echo esc_html__( 'Run the check to compare the WordPress core files with the official list from wordpress.org.', 'wiedenroth-technologies-sentrygate' );
@@ -130,7 +130,7 @@ if ( ! function_exists( 'sentrygate_render_integrity_result' ) ) {
 
 $last = SentryGate_Core_Integrity::last_result();
 ?>
-<form method="post" action="options.php">
+<form method="post" action="options.php" <?php $ui->mark_save_form( 'sentrygate-settings-integrity' ); ?>>
 	<?php settings_fields( 'sentrygate_settings_group' ); ?>
 
 	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
@@ -151,8 +151,9 @@ $last = SentryGate_Core_Integrity::last_result();
 		?>
 	</div>
 
-	<?php SentryGate_Admin::save_actions( $ui, __( 'Save setting', 'wiedenroth-technologies-sentrygate' ) ); ?>
 </form>
+<?php $ui->render_save_bar( 'sentrygate-settings-integrity', __( 'Save setting', 'wiedenroth-technologies-sentrygate' ) ); ?>
+
 
 <section class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
 	<div class="<?php echo esc_attr( $ui->cls( 'check-run' ) ); ?>">
@@ -176,32 +177,16 @@ $last = SentryGate_Core_Integrity::last_result();
 </div>
 
 <?php
-$cta_href = add_query_arg(
+$promo_href = add_query_arg(
 	'url',
 	home_url( '/' ),
 	'https://wiedenroth.tech/tools/sicherheits-checker'
 );
+$ui->promo(
+	__( 'Zusätzlich zu den Prüfungen im Plugin: Prüft deine Seite von außen auf TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden.', 'wiedenroth-technologies-sentrygate' ),
+	$promo_href,
+	__( 'Seite prüfen', 'wiedenroth-technologies-sentrygate' ),
+	array(),
+	__( 'Externer Scanner', 'wiedenroth-technologies-sentrygate' )
+);
 ?>
-<aside class="<?php echo esc_attr( $ui->cls( 'cta' ) ); ?>">
-	<div class="<?php echo esc_attr( $ui->cls( 'cta__row' ) ); ?>">
-		<div class="<?php echo esc_attr( $ui->cls( 'cta__copy' ) ); ?>">
-			<p class="<?php echo esc_attr( $ui->cls( 'cta__badge' ) ); ?>">
-				<span class="<?php echo esc_attr( $ui->cls( 'cta__badge-icon' ) ); ?>" aria-hidden="true">
-					<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-				</span>
-				<?php esc_html_e( 'Wiedenroth Technologies security check', 'wiedenroth-technologies-sentrygate' ); ?>
-			</p>
-			<h2 class="<?php echo esc_attr( $ui->cls( 'cta__title' ) ); ?>"><?php esc_html_e( 'Scan the site from the outside', 'wiedenroth-technologies-sentrygate' ); ?></h2>
-			<p class="<?php echo esc_attr( $ui->cls( 'cta__lead' ) ); ?>"><?php esc_html_e( 'The check above inspects files on this server. The security checker inspects the site from the outside: TLS, headers, login, and visible gaps.', 'wiedenroth-technologies-sentrygate' ); ?></p>
-		</div>
-		<div class="<?php echo esc_attr( $ui->cls( 'cta__action' ) ); ?>">
-			<a class="<?php echo esc_attr( $ui->cls( 'cta__go' ) ); ?>" href="<?php echo esc_url( $cta_href ); ?>" target="_blank" rel="noopener noreferrer">
-				<?php esc_html_e( 'Check site', 'wiedenroth-technologies-sentrygate' ); ?> →
-			</a>
-		</div>
-	</div>
-	<div class="<?php echo esc_attr( $ui->cls( 'cta__foot' ) ); ?>">
-		<p class="<?php echo esc_attr( $ui->cls( 'cta__hint' ) ); ?>"><?php esc_html_e( 'The scan reads only publicly visible information. Not a penetration test, and no exploits. The result is a first technical assessment.', 'wiedenroth-technologies-sentrygate' ); ?></p>
-		<p class="<?php echo esc_attr( $ui->cls( 'cta__note' ) ); ?>"><?php esc_html_e( 'Publicly reachable pages only. Non-invasive, about 20–40 seconds.', 'wiedenroth-technologies-sentrygate' ); ?></p>
-	</div>
-</aside>

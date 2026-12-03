@@ -4,7 +4,7 @@ Tags: security, 2fa, login, hardening, audit-log
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: Wiedenroth Technologies GmbH
@@ -21,12 +21,20 @@ SentryGate protects your WordPress site against brute-force logins, user enumera
 * Error display check: warns when debug messages are shown on a live site (does not change wp-config.php)
 * Hidden login URL: replace /wp-login.php with your own address; strangers see a 404
 * Login protection: a symbol check before the password form, plus rate limiting
-* Form protection for BlockForge forms: the same symbol check before submit (only available when BlockForge is active)
+* Form protection for BlockForge forms: the same symbol check before submit (only available when BlockForge is active; BlockForge is our block and form plugin, its WordPress.org listing follows)
 * Two-factor login: authenticator app or email, recovery codes and optional trusted device
 * Browser protection: security headers, including Content Security Policy in report-only mode
 * Files & server: clear tips for permissions and upload protection (nothing is written automatically)
 * Audit log: logins, lockouts and important security events, with optional email or webhook alerts
 * WordPress check: compare core files with the originals from wordpress.org (no automatic repair)
+
+== Screenshots ==
+
+1. Overview with the status of every module.
+2. Setup wizard for the first activation.
+3. Two-factor authentication: QR code for the authenticator app.
+4. Login protection: the symbol check before the password form.
+5. Audit log with logins, lockouts and security events.
 
 == Installation ==
 
@@ -87,6 +95,12 @@ This plugin may connect to external services as follows:
 
 == Changelog ==
 
+= 1.2.0 =
+* New admin design: cleaner tables, a save bar, clearer module status and a consistent look across all tabs. Layout, order and wording of the settings are unchanged
+* The submenu entries in the WordPress sidebar follow the open tab and the module switches
+* Fixed: the result of "Check now" in the WordPress check is styled correctly
+* German translations (de_DE and de_DE_formal) cover the new admin interface
+
 = 1.1.1 =
 * Robust symbol challenge without transients: works with object and page caches and with WordPress installed in a subdirectory
 * Challenges stay valid for 30 minutes and refresh automatically when a tab stays open or comes back
@@ -121,6 +135,9 @@ This plugin may connect to external services as follows:
 * Config export/import and offline QR for authenticator setup
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+New admin design with the same settings and options as before. Safe to update; all saved settings are kept.
 
 = 1.1.1 =
 Fixes "Security check expired" on the login symbol challenge with caching plugins or WordPress in a subdirectory. Recommended update.

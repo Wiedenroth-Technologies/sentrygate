@@ -404,10 +404,6 @@ msgstr ""
 msgid "Modules on/off"
 msgstr ""
 
-#: includes/admin/views/tabs/dashboard.php:44
-msgid "Enable or pause the protection building blocks."
-msgstr ""
-
 #: includes/admin/views/tabs/dashboard.php:51
 #: includes/class-sentrygate-modules.php:42
 #: includes/class-sentrygate-modules.php:241
@@ -417,17 +413,9 @@ msgstr ""
 msgid "Basic protection"
 msgstr ""
 
-#: includes/admin/views/tabs/dashboard.php:52
-msgid "XML-RPC, username guessing, file editor."
-msgstr ""
-
 #: includes/admin/views/tabs/dashboard.php:59
 #: includes/class-sentrygate-modules.php:244
 msgid "Bot protection"
-msgstr ""
-
-#: includes/admin/views/tabs/dashboard.php:60
-msgid "Symbol choice at login, session cookie, rate limit."
 msgstr ""
 
 #: includes/admin/views/tabs/dashboard.php:67
@@ -437,10 +425,6 @@ msgstr ""
 #: includes/modules/class-sentrygate-form-challenge.php:227
 #: includes/modules/class-sentrygate-form-challenge.php:234
 msgid "Form protection"
-msgstr ""
-
-#: includes/admin/views/tabs/dashboard.php:68
-msgid "Symbol choice in BlockForge forms."
 msgstr ""
 
 #: includes/admin/views/tabs/dashboard.php:76
@@ -492,14 +476,6 @@ msgstr ""
 
 #: includes/admin/views/tabs/dashboard.php:115
 msgid "Summary"
-msgstr ""
-
-#: includes/admin/views/tabs/dashboard.php:132
-msgid "Next steps"
-msgstr ""
-
-#: includes/admin/views/tabs/dashboard.php:132
-msgid "Jump to the most important settings."
 msgstr ""
 
 #: includes/admin/views/tabs/dashboard.php:144
@@ -582,7 +558,15 @@ msgstr ""
 msgid "Overwrites the current SentryGate settings with the selected file."
 msgstr ""
 
+#: includes/admin/views/tabs/export.php:57
+msgid "Choose file"
+msgstr ""
+
 #: includes/admin/views/tabs/export.php:58
+msgid "No file chosen"
+msgstr ""
+
+#: includes/admin/views/tabs/export.php:78
 msgid "Import file"
 msgstr ""
 
@@ -816,14 +800,6 @@ msgstr ""
 
 #: includes/admin/views/tabs/integrity.php:194
 msgid "Scan the site from the outside"
-msgstr ""
-
-#: includes/admin/views/tabs/integrity.php:195
-msgid "The check above inspects files on this server. The security checker inspects the site from the outside: TLS, headers, login, and visible gaps."
-msgstr ""
-
-#: includes/admin/views/tabs/integrity.php:199
-msgid "Check site"
 msgstr ""
 
 #: includes/admin/views/tabs/integrity.php:204
@@ -1385,7 +1361,7 @@ msgid "Resend code"
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:261
-msgid "WordPress notices"
+msgid "WordPress messages"
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:329
@@ -1393,13 +1369,13 @@ msgid "Class name copied."
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:330
-msgid "1 notice"
+msgid "1 message"
 msgstr ""
 
 #. translators: %d: number of admin notices
 #: includes/class-sentrygate-admin-ui.php:332
 #, php-format
-msgid "%d notices"
+msgid "%d messages"
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:381
@@ -1409,7 +1385,7 @@ msgstr ""
 #. translators: 1: first item on page, 2: last item on page, 3: total items
 #: includes/class-sentrygate-admin-ui.php:529
 #, php-format
-msgid "%1$s–%2$s of %3$s entries"
+msgid "%1$s–%2$s of %3$s items"
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:535
@@ -1437,7 +1413,7 @@ msgid "Legal"
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:614
-msgid "A product of"
+msgid "A product by"
 msgstr ""
 
 #: includes/class-sentrygate-modules.php:43
@@ -2032,4 +2008,48 @@ msgstr ""
 
 #: includes/modules/class-sentrygate-two-factor.php:1004
 msgid "App or email, set up under Users → Two-factor."
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Seite prüfen"
+msgstr ""
+
+msgid "Externer Scanner"
+msgstr ""
+
+msgid "Zusätzlich zu den Prüfungen im Plugin: Prüft deine Seite von außen auf TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Save"
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Saving…"
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Saved"
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Could not save."
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "No form found."
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Search"
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Search…"
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Review page"
 msgstr ""

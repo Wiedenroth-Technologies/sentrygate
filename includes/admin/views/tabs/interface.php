@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $whitelist = implode( "\n", (array) ( $options['rest_api_whitelist'] ?? array() ) );
 ?>
-<form method="post" action="options.php">
+<form method="post" action="options.php" <?php $ui->mark_save_form( 'sentrygate-settings-interface' ); ?>>
 	<?php settings_fields( 'sentrygate_settings_group' ); ?>
 
 	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
@@ -90,5 +90,6 @@ $whitelist = implode( "\n", (array) ( $options['rest_api_whitelist'] ?? array() 
 		</div>
 	</div>
 
-	<?php SentryGate_Admin::save_actions( $ui ); ?>
 </form>
+<?php $ui->render_save_bar( 'sentrygate-settings-interface', __( 'Save settings', 'wiedenroth-technologies-sentrygate' ) ); ?>
+

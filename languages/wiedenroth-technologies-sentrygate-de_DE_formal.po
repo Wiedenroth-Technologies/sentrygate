@@ -474,7 +474,7 @@ msgid "A previously stored Site Health probe was missing or invalid. An object-c
 msgstr "Ein zuvor gespeicherter Site-Health-Probe fehlte oder war ungültig. Ein Object-Cache-Drop-in oder aggressives Cache-Plugin verwirft möglicherweise kurzlebige Werte. SentryGate-Login-Challenges hängen nicht mehr von Transients ab."
 
 #: includes/class-sentrygate-admin-ui.php:614
-msgid "A product of"
+msgid "A product by"
 msgstr "Ein Produkt von"
 
 #: includes/class-sentrygate-admin-ui.php:595
@@ -504,7 +504,7 @@ msgstr "Seiten"
 #. translators: 1: first item on page, 2: last item on page, 3: total items
 #: includes/class-sentrygate-admin-ui.php:529
 #, php-format
-msgid "%1$s–%2$s of %3$s entries"
+msgid "%1$s–%2$s of %3$s items"
 msgstr "%1$s-%2$s von %3$s Einträgen"
 
 #: includes/class-sentrygate-admin-ui.php:381
@@ -514,11 +514,11 @@ msgstr "Tipp:"
 #. translators: %d: number of admin notices
 #: includes/class-sentrygate-admin-ui.php:332
 #, php-format
-msgid "%d notices"
+msgid "%d messages"
 msgstr "%d Nachrichten"
 
 #: includes/class-sentrygate-admin-ui.php:330
-msgid "1 notice"
+msgid "1 message"
 msgstr "1 Nachricht"
 
 #: includes/class-sentrygate-admin-ui.php:329
@@ -526,7 +526,7 @@ msgid "Class name copied."
 msgstr "Klassenname kopiert."
 
 #: includes/class-sentrygate-admin-ui.php:261
-msgid "WordPress notices"
+msgid "WordPress messages"
 msgstr "WordPress-Nachrichten"
 
 #: includes/admin/views/tfa-setup.php:213
@@ -980,14 +980,6 @@ msgstr "Nur öffentlich erreichbare Seiten. Nicht-invasiv, etwa 20-40 Sekunden."
 msgid "The scan reads only publicly visible information. Not a penetration test, and no exploits. The result is a first technical assessment."
 msgstr "Der Scan liest nur öffentlich sichtbare Informationen. Kein Penetrationstest, keine Exploits. Das Ergebnis ist eine technische Ersteinschätzung."
 
-#: includes/admin/views/tabs/integrity.php:199
-msgid "Check site"
-msgstr "Seite prüfen"
-
-#: includes/admin/views/tabs/integrity.php:195
-msgid "The check above inspects files on this server. The security checker inspects the site from the outside: TLS, headers, login, and visible gaps."
-msgstr "Der Check oben prüft Dateien auf diesem Server. Der Sicherheits-Checker prüft die Website von außen: TLS, Header, Anmeldung und sichtbare Lücken."
-
 #: includes/admin/views/tabs/integrity.php:194
 msgid "Scan the site from the outside"
 msgstr "Website von außen scannen"
@@ -1190,9 +1182,17 @@ msgstr "Optional manuell in die .htaccess-Datei im Uploads-Verzeichnis kopieren.
 msgid "Optionally copy this manually into the file %s. Not written automatically."
 msgstr "Optional manuell in die Datei %s kopieren. Nicht automatisch geschrieben."
 
-#: includes/admin/views/tabs/export.php:58
+#: includes/admin/views/tabs/export.php:78
 msgid "Import file"
 msgstr "Datei einspielen"
+
+#: includes/admin/views/tabs/export.php:58
+msgid "No file chosen"
+msgstr "Keine Datei ausgewählt"
+
+#: includes/admin/views/tabs/export.php:57
+msgid "Choose file"
+msgstr "Datei wählen"
 
 #: includes/admin/views/tabs/export.php:51
 msgid "Overwrites the current SentryGate settings with the selected file."
@@ -1274,10 +1274,6 @@ msgstr "Fehleranzeige auf der Live-Website"
 msgid "Not included in this version: automatic updates, malware scanning, and Multisite management."
 msgstr "Nicht enthalten in dieser Version: automatische Updates, Malware-Scan und Multisite-Verwaltung."
 
-#: includes/admin/views/tabs/dashboard.php:132
-msgid "Next steps"
-msgstr "Als Nächstes"
-
 #: includes/admin/views/tabs/dashboard.php:115
 msgid "Summary"
 msgstr "Kurz erklärt"
@@ -1313,14 +1309,6 @@ msgstr "Schutzbereiche"
 #: includes/admin/views/tabs/dashboard.php:77
 msgid "Green = protection active. Yellow = please check. Red = off or critical."
 msgstr "Grün = Schutz aktiv. Gelb = bitte prüfen. Rot = ausgeschaltet oder kritisch."
-
-#: includes/admin/views/tabs/dashboard.php:52
-msgid "XML-RPC, username guessing, file editor."
-msgstr "XML-RPC, Benutzer-Erraten, Datei-Editor."
-
-#: includes/admin/views/tabs/dashboard.php:44
-msgid "Enable or pause the protection building blocks."
-msgstr "Schutz-Bausteine einschalten oder pausieren."
 
 #: includes/admin/views/tabs/forms.php:35
 #: includes/admin/views/tabs/modules.php:58
@@ -1834,14 +1822,6 @@ msgstr "Einrichtung erneut starten"
 msgid "Section unavailable"
 msgstr "Bereich nicht verfügbar"
 
-#: includes/admin/views/tabs/dashboard.php:60
-msgid "Symbol choice at login, session cookie, rate limit."
-msgstr "Symbolwahl beim Login, Sitzungs-Cookie, Ratenlimit."
-
-#: includes/admin/views/tabs/dashboard.php:68
-msgid "Symbol choice in BlockForge forms."
-msgstr "Symbolwahl in BlockForge-Formularen."
-
 #: includes/admin/views/tabs/dashboard.php:78
 msgid "First, turn on the recommended modules under \"Modules on/off\" – then fine-tune each section as needed. Navigation only lists modules that are on."
 msgstr "Schalten Sie zuerst die empfohlenen Module unter „Module ein/aus“ ein und passen Sie danach die Bereiche nach Bedarf an. Die Navigation zeigt nur eingeschaltete Module."
@@ -1849,10 +1829,6 @@ msgstr "Schalten Sie zuerst die empfohlenen Module unter „Module ein/aus“ ei
 #: includes/admin/views/tabs/dashboard.php:108
 msgid "All available protection sections at a glance."
 msgstr "Alle verfügbaren Schutzbereiche auf einen Blick."
-
-#: includes/admin/views/tabs/dashboard.php:132
-msgid "Jump to the most important settings."
-msgstr "Zu den wichtigsten Einstellungen springen."
 
 #: includes/admin/views/tabs/forms.php:24
 msgid "The same symbol choice as at login, right in the BlockForge form before submitting. No cookie; each submission needs a fresh check."
@@ -2033,3 +2009,47 @@ msgstr "Ausgeschaltet - BlockForge-Formulare ohne Symbolwahl."
 #: includes/modules/class-sentrygate-form-challenge.php:232
 msgid "Symbol choice before submitting BlockForge forms."
 msgstr "Symbolwahl vor dem Absenden von BlockForge-Formularen."
+
+msgid "Event"
+msgstr "Ereignis"
+
+msgid "Seite prüfen"
+msgstr "Seite prüfen"
+
+msgid "Externer Scanner"
+msgstr "Externer Scanner"
+
+msgid "Zusätzlich zu den Prüfungen im Plugin: Prüft deine Seite von außen auf TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
+msgstr "Zusätzlich zu den Prüfungen im Plugin: Prüft Ihre Seite von außen auf TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Save"
+msgstr "Speichern"
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Saving…"
+msgstr "Wird gespeichert …"
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Could not save."
+msgstr "Fehler beim Speichern."
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "No form found."
+msgstr "Kein Formular gefunden."
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Search"
+msgstr "Suche"
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Search…"
+msgstr "Suchen…"
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Review page"
+msgstr "Seite prüfen"

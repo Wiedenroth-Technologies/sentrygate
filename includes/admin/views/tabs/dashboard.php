@@ -36,38 +36,6 @@ $critical_off = array_filter(
 		return in_array( $row['label'], $critical, true );
 	}
 );
-
-$tiles = array(
-	array(
-		'tab'   => 'modules',
-		'title' => __( 'Modules on/off', 'wiedenroth-technologies-sentrygate' ),
-		'text'  => __( 'Enable or pause the protection building blocks.', 'wiedenroth-technologies-sentrygate' ),
-	),
-);
-
-if ( SentryGate_Modules::is_effectively_enabled( 'interface_hardening' ) ) {
-	$tiles[] = array(
-		'tab'   => 'interface',
-		'title' => __( 'Basic protection', 'wiedenroth-technologies-sentrygate' ),
-		'text'  => __( 'XML-RPC, username guessing, file editor.', 'wiedenroth-technologies-sentrygate' ),
-	);
-}
-
-if ( SentryGate_Modules::is_effectively_enabled( 'login_challenge' ) ) {
-	$tiles[] = array(
-		'tab'   => 'challenge',
-		'title' => __( 'Bot protection', 'wiedenroth-technologies-sentrygate' ),
-		'text'  => __( 'Symbol choice at login, session cookie, rate limit.', 'wiedenroth-technologies-sentrygate' ),
-	);
-}
-
-if ( SentryGate_Modules::is_effectively_enabled( 'form_challenge' ) ) {
-	$tiles[] = array(
-		'tab'   => 'forms',
-		'title' => __( 'Form protection', 'wiedenroth-technologies-sentrygate' ),
-		'text'  => __( 'Symbol choice in BlockForge forms.', 'wiedenroth-technologies-sentrygate' ),
-	);
-}
 ?>
 
 <section class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
@@ -89,17 +57,30 @@ if ( SentryGate_Modules::is_effectively_enabled( 'form_challenge' ) ) {
 		?>
 	</div>
 
-	<p class="<?php echo esc_attr( $ui->cls( 'actions' ) ); ?>">
+	<div class="<?php echo esc_attr( $ui->cls( 'stack' ) ); ?>">
 		<?php SentryGate_Admin::restart_setup_form( $ui, 'secondary' ); ?>
-	</p>
+	</div>
 </section>
 
 <?php if ( $critical_off ) : ?>
 	<?php
 	$ui->notice(
 		'warning',
-		implode( ' ', array_map( static fn( $row ) => $row['label'] . ' – ' . $row['message'] . '.', $critical_off ) ),
-		__( 'Recommended first steps', 'wiedenroth-technologies-sentrygate' )
+		implode(
+			' ',
+			array_map(
+				static fn( $row ) => $row['label'] . ': ' . $row['message'] . '.',
+				$critical_off
+			)
+		),
+		__( 'Recommended first steps', 'wiedenroth-technologies-sentrygate' ),
+		array(
+			array(
+				'label'   => __( 'Open modules', 'wiedenroth-technologies-sentrygate' ),
+				'href'    => admin_url( 'admin.php?page=' . SENTRYGATE_SLUG . '&tab=modules' ),
+				'variant' => 'secondary',
+			),
+		)
 	);
 	?>
 <?php endif; ?>
@@ -119,26 +100,14 @@ if ( SentryGate_Modules::is_effectively_enabled( 'form_challenge' ) ) {
 				<?php foreach ( $statuses as $row ) : ?>
 					<tr>
 						<td><?php SentryGate_Admin::status_badge( $ui, $row['status'] ); ?></td>
-						<td><strong><?php echo esc_html( $row['label'] ); ?></strong></td>
-						<td><?php echo esc_html( $row['message'] ); ?></td>
+						<td><strong class="<?php echo esc_attr( $ui->cls( 'table__primary' ) ); ?>"><?php echo esc_html( $row['label'] ); ?></strong></td>
+						<td><span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( $row['message'] ); ?></span></td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
 		</table>
 	</div>
 </div>
-
-<section class="<?php echo esc_attr( $ui->cls( 'card', 'intro' ) ); ?>">
-	<?php $ui->heading( __( 'Next steps', 'wiedenroth-technologies-sentrygate' ), __( 'Jump to the most important settings.', 'wiedenroth-technologies-sentrygate' ) ); ?>
-	<div class="<?php echo esc_attr( $ui->cls( 'tiles' ) ); ?>">
-		<?php foreach ( $tiles as $tile ) : ?>
-			<a class="<?php echo esc_attr( $ui->cls( 'tile' ) ); ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=' . SENTRYGATE_SLUG . '&tab=' . $tile['tab'] ) ); ?>">
-				<span class="<?php echo esc_attr( $ui->cls( 'tile__title' ) ); ?>"><?php echo esc_html( $tile['title'] ); ?></span>
-				<span class="<?php echo esc_attr( $ui->cls( 'tile__text' ) ); ?>"><?php echo esc_html( $tile['text'] ); ?></span>
-			</a>
-		<?php endforeach; ?>
-	</div>
-</section>
 
 <p class="<?php echo esc_attr( $ui->cls( 'card__text' ) ); ?>">
 	<?php esc_html_e( 'Not included in this version: automatic updates, malware scanning, and Multisite management.', 'wiedenroth-technologies-sentrygate' ); ?>

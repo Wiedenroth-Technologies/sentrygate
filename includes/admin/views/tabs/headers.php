@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<form method="post" action="options.php">
+<form method="post" action="options.php" <?php $ui->mark_save_form( 'sentrygate-settings-headers' ); ?>>
 	<?php settings_fields( 'sentrygate_settings_group' ); ?>
 
 	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
@@ -135,5 +135,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	</div>
 
-	<?php SentryGate_Admin::save_actions( $ui ); ?>
 </form>
+<?php $ui->render_save_bar( 'sentrygate-settings-headers', __( 'Save settings', 'wiedenroth-technologies-sentrygate' ) ); ?>
+

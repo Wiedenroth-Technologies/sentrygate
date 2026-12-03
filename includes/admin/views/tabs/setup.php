@@ -262,7 +262,7 @@ $include_tfa = SentryGate_Options::module_enabled( 'two_factor' );
 <?php endif; ?>
 
 <?php if ( 'done' === $step ) : ?>
-	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
+	<div class="<?php echo esc_attr( $ui->cls( 'card', 'flush' ) ); ?>">
 		<?php
 		$ui->heading(
 			__( 'Setup complete', 'wiedenroth-technologies-sentrygate' ),
@@ -284,18 +284,18 @@ $include_tfa = SentryGate_Options::module_enabled( 'two_factor' );
 						<?php $on = ! empty( $options[ $meta['option'] ] ); ?>
 						<tr>
 							<td><?php SentryGate_Admin::status_badge( $ui, $on ? 'active' : 'inactive' ); ?></td>
-							<td><strong><?php echo esc_html( $meta['label'] ); ?></strong></td>
-							<td><?php echo esc_html( $meta['desc'] ); ?></td>
+							<td><strong class="<?php echo esc_attr( $ui->cls( 'table__primary' ) ); ?>"><?php echo esc_html( $meta['label'] ); ?></strong></td>
+							<td><span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( $meta['desc'] ); ?></span></td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
 			</table>
 		</div>
-
-		<p class="<?php echo esc_attr( $ui->cls( 'actions' ) ); ?>">
-			<a class="<?php echo esc_attr( $ui->cls( 'btn', 'primary' ) ); ?>" href="<?php echo esc_url( $overview ); ?>">
-				<?php esc_html_e( 'Go to overview', 'wiedenroth-technologies-sentrygate' ); ?>
-			</a>
-		</p>
 	</div>
+
+	<p class="<?php echo esc_attr( $ui->cls( 'actions' ) ); ?>">
+		<a class="<?php echo esc_attr( $ui->cls( 'btn', 'primary' ) ); ?>" href="<?php echo esc_url( $overview ); ?>">
+			<?php esc_html_e( 'Go to overview', 'wiedenroth-technologies-sentrygate' ); ?>
+		</a>
+	</p>
 <?php endif; ?>

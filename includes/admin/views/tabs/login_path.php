@@ -19,7 +19,7 @@ $login_url     = home_url( '/' . $slug . '/' );
 $frontend_url  = (string) apply_filters( 'sentrygate_frontend_login_url', '', '' );
 $effective_url = '' !== $frontend_url ? $frontend_url : $login_url;
 ?>
-<form method="post" action="options.php">
+<form method="post" action="options.php" <?php $ui->mark_save_form( 'sentrygate-settings-login-path', true ); ?>>
 	<?php settings_fields( 'sentrygate_settings_group' ); ?>
 
 	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
@@ -70,8 +70,9 @@ $effective_url = '' !== $frontend_url ? $frontend_url : $login_url;
 		?>
 	</div>
 
-	<?php SentryGate_Admin::save_actions( $ui ); ?>
 </form>
+<?php $ui->render_save_bar( 'sentrygate-settings-login-path', __( 'Save settings', 'wiedenroth-technologies-sentrygate' ) ); ?>
+
 
 <?php
 $ui->notice(

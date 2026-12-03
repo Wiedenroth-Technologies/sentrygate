@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $modules = SentryGate_Modules::visible_definitions();
 ?>
-<form method="post" action="options.php">
+<form method="post" action="options.php" <?php $ui->mark_save_form( 'sentrygate-settings-modules', true ); ?>>
 	<?php settings_fields( 'sentrygate_settings_group' ); ?>
 
 	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
@@ -63,5 +63,6 @@ $modules = SentryGate_Modules::visible_definitions();
 		</div>
 	</div>
 
-	<?php SentryGate_Admin::save_actions( $ui, __( 'Save modules', 'wiedenroth-technologies-sentrygate' ) ); ?>
 </form>
+<?php $ui->render_save_bar( 'sentrygate-settings-modules', __( 'Save modules', 'wiedenroth-technologies-sentrygate' ) ); ?>
+

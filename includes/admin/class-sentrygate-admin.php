@@ -48,12 +48,6 @@ class SentryGate_Admin {
 
 		SentryGate_Admin_Ui::register_page_hook( $hook );
 
-		// Replace the auto-generated first submenu (same slug as parent) with a clear Overview label.
-		global $submenu;
-		if ( isset( $submenu[ SENTRYGATE_SLUG ][0][0] ) ) {
-			$submenu[ SENTRYGATE_SLUG ][0][0] = __( 'Overview', 'wiedenroth-technologies-sentrygate' );
-		}
-
 		$tabs = SentryGate_Modules::navigation_tabs();
 		foreach ( $tabs as $slug => $label ) {
 			if ( 'dashboard' === $slug ) {
@@ -70,6 +64,73 @@ class SentryGate_Admin {
 			);
 			SentryGate_Admin_Ui::register_page_hook( $sub_hook );
 		}
+
+		// Rename after all submenu pages exist; do not assume array index 0.
+		$this->rename_overview_submenu();
+	}
+
+	/**
+	 * Late pass: Core may reset the auto submenu title to the parent menu title.
+	 */
+	public function rename_overview_submenu_late(): void {
+		$this->rename_overview_submenu();
+	}
+
+	/**
+	 * Rename the auto-generated parent-slug submenu to the first tab label (Overview).
+	 *
+	 * Finds the entry whose slug (index 2) matches the parent slug, regardless
+	 * of numeric array key order.
+	 */
+	private function rename_overview_submenu(): void {
+		global $submenu;
+
+		if ( ! isset( $submenu[ SENTRYGATE_SLUG ] ) || ! is_array( $submenu[ SENTRYGATE_SLUG ] ) ) {
+			return;
+		}
+
+		$tabs  = SentryGate_Modules::navigation_tabs();
+		$label = (string) reset( $tabs );
+		if ( '' === $label ) {
+			$label = __( 'Overview', 'wiedenroth-technologies-sentrygate' );
+		}
+
+		foreach ( $submenu[ SENTRYGATE_SLUG ] as $key => $item ) {
+			if ( ! is_array( $item ) || ! isset( $item[2] ) ) {
+				continue;
+			}
+
+			if ( SENTRYGATE_SLUG !== (string) $item[2] ) {
+				continue;
+			}
+
+			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Rename auto submenu label only.
+			$submenu[ SENTRYGATE_SLUG ][ $key ][0] = $label;
+			break;
+		}
+	}
+
+	/**
+	 * Highlight the WordPress sidebar item that matches the open tab.
+	 *
+	 * @param string|null $submenu_file Current submenu file.
+	 * @param string      $parent_file  Parent file.
+	 * @return string|null
+	 */
+	public function filter_submenu_file( $submenu_file, string $parent_file ) {
+		if ( SENTRYGATE_SLUG !== $parent_file ) {
+			return $submenu_file;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab  = isset( $_GET['tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['tab'] ) ) : 'dashboard';
+		$tabs = SentryGate_Modules::navigation_tabs();
+
+		if ( 'dashboard' === $tab || ! isset( $tabs[ $tab ] ) ) {
+			return SENTRYGATE_SLUG;
+		}
+
+		return SENTRYGATE_SLUG . '&tab=' . $tab;
 	}
 
 	/**
@@ -138,9 +199,10 @@ class SentryGate_Admin {
 			'sentrygate-admin',
 			'SentryGateAdmin',
 			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'sentrygate_admin' ),
-				'i18n'    => array(
+				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+				'nonce'     => wp_create_nonce( 'sentrygate_admin' ),
+				'cssPrefix' => $this->ui->slug() . '-wt',
+				'i18n'      => array(
 					'running'        => __( 'Checking…', 'wiedenroth-technologies-sentrygate' ),
 					'done'           => __( 'Check complete', 'wiedenroth-technologies-sentrygate' ),
 					'error'          => __( 'The check failed.', 'wiedenroth-technologies-sentrygate' ),
@@ -346,7 +408,7 @@ class SentryGate_Admin {
 	}
 
 	/**
-	 * Admin notice when setup is still unfinished (e.g. after bulk activation).
+	 * Admin notice when setup is still unfinished (only on SentryGate screens).
 	 */
 	public function maybe_setup_notice(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -356,22 +418,13 @@ class SentryGate_Admin {
 			return;
 		}
 		if ( ! $this->ui->is_own_screen() ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$page = isset( $_GET['page'] ) ? sanitize_key( (string) wp_unslash( $_GET['page'] ) ) : '';
-			if ( SENTRYGATE_SLUG === $page ) {
-				return;
-			}
-			// Only show on Plugins / Dashboard after activation, not on every admin screen.
-			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-			if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'dashboard' ), true ) ) {
-				return;
-			}
-		} else {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$tab = isset( $_GET['tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['tab'] ) ) : 'dashboard';
-			if ( 'setup' === $tab ) {
-				return;
-			}
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['tab'] ) ) : 'dashboard';
+		if ( 'setup' === $tab ) {
+			return;
 		}
 
 		$url = self::setup_url( 'welcome' );
@@ -746,20 +799,36 @@ class SentryGate_Admin {
 	}
 
 	/**
-	 * Stroke icon markup (shield|check|warn|x).
+	 * Stroke icon markup (shield|shield-check|search-doc|list|radar|check|warn|x).
 	 *
 	 * @param string $icon Icon key.
 	 */
 	public static function stat_svg( string $icon ): string {
 		$paths = array(
-			'shield' => '<path d="M12 3 5 6v6c0 5 3.4 8.4 7 9.5 3.6-1.1 7-4.5 7-9.5V6z"/>',
-			'check'  => '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
-			'warn'   => '<path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9v5M12 17h.01"/>',
-			'x'      => '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+			'shield'       => '<path d="M12 3 5 6v6c0 5 3.4 8.4 7 9.5 3.6-1.1 7-4.5 7-9.5V6z"/>',
+			'shield-check' => '<path d="M12 3 5 6v6c0 5 3.4 8.4 7 9.5 3.6-1.1 7-4.5 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+			'search-doc'   => '<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="m13.3 16.3 1.9 1.9"/>',
+			'list'         => '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+			'radar'        => '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/>',
+			'check'        => '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
+			'warn'         => '<path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9v5M12 17h.01"/>',
+			'x'            => '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
 		);
 
 		$inner = $paths[ $icon ] ?? $paths['shield'];
 
 		return '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . $inner . '</svg>';
+	}
+
+	/**
+	 * Empty-state icon wrapper with kit stroke SVG.
+	 *
+	 * @param SentryGate_Admin_Ui $ui   UI helper.
+	 * @param string              $icon Icon key for stat_svg().
+	 */
+	public static function empty_icon( SentryGate_Admin_Ui $ui, string $icon ): void {
+		echo '<div class="' . esc_attr( $ui->cls( 'empty__icon' ) ) . '" aria-hidden="true">';
+		echo self::stat_svg( $icon ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inline SVG from this class.
+		echo '</div>';
 	}
 }

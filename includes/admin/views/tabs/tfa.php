@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $roles    = wp_roles()->get_names();
 $selected = (array) ( $options['tfa_required_roles'] ?? array() );
 ?>
-<form method="post" action="options.php">
+<form method="post" action="options.php" <?php $ui->mark_save_form( 'sentrygate-settings-tfa' ); ?>>
 	<?php settings_fields( 'sentrygate_settings_group' ); ?>
 
 	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
@@ -77,8 +77,9 @@ $selected = (array) ( $options['tfa_required_roles'] ?? array() );
 		?>
 	</div>
 
-	<?php SentryGate_Admin::save_actions( $ui ); ?>
 </form>
+<?php $ui->render_save_bar( 'sentrygate-settings-tfa', __( 'Save settings', 'wiedenroth-technologies-sentrygate' ) ); ?>
+
 
 <div class="<?php echo esc_attr( $ui->cls( 'notice', 'info shop' ) ); ?>">
 	<div class="<?php echo esc_attr( $ui->cls( 'notice__body' ) ); ?>">

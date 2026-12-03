@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $entries = SentryGate_Options::module_enabled( 'audit_log' ) ? SentryGate_Audit_Log::recent( 40 ) : array();
 ?>
-<form method="post" action="options.php">
+<form method="post" action="options.php" <?php $ui->mark_save_form( 'sentrygate-settings-audit' ); ?>>
 	<?php settings_fields( 'sentrygate_settings_group' ); ?>
 
 	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
@@ -73,28 +73,35 @@ $entries = SentryGate_Options::module_enabled( 'audit_log' ) ? SentryGate_Audit_
 		</div>
 	</div>
 
-	<?php SentryGate_Admin::save_actions( $ui ); ?>
 </form>
+<?php $ui->render_save_bar( 'sentrygate-settings-audit', __( 'Save settings', 'wiedenroth-technologies-sentrygate' ) ); ?>
+
 
 <?php if ( ! SentryGate_Options::module_enabled( 'audit_log' ) ) : ?>
-	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
-		<div class="<?php echo esc_attr( $ui->cls( 'empty' ) ); ?>">
-			<div class="<?php echo esc_attr( $ui->cls( 'empty__icon' ) ); ?>" aria-hidden="true">◇</div>
-			<h2 class="<?php echo esc_attr( $ui->cls( 'empty__title' ) ); ?>"><?php esc_html_e( 'Module is off', 'wiedenroth-technologies-sentrygate' ); ?></h2>
-			<p class="<?php echo esc_attr( $ui->cls( 'empty__text' ) ); ?>">
-				<?php esc_html_e( 'Turn it on under "Modules on/off" so events are recorded.', 'wiedenroth-technologies-sentrygate' ); ?>
-			</p>
-			<?php $ui->button( __( 'Open modules', 'wiedenroth-technologies-sentrygate' ), 'primary', 'button', admin_url( 'admin.php?page=' . SENTRYGATE_SLUG . '&tab=modules' ) ); ?>
-		</div>
-	</div>
+	<?php
+	$ui->notice(
+		'info',
+		__( 'Turn it on under "Modules on/off" so events are recorded.', 'wiedenroth-technologies-sentrygate' ),
+		__( 'Module is off', 'wiedenroth-technologies-sentrygate' ),
+		array(
+			array(
+				'label'   => __( 'Open modules', 'wiedenroth-technologies-sentrygate' ),
+				'href'    => admin_url( 'admin.php?page=' . SENTRYGATE_SLUG . '&tab=modules' ),
+				'variant' => 'secondary',
+			),
+		)
+	);
+	?>
 <?php elseif ( empty( $entries ) ) : ?>
-	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
-		<div class="<?php echo esc_attr( $ui->cls( 'empty' ) ); ?>">
-			<div class="<?php echo esc_attr( $ui->cls( 'empty__icon' ) ); ?>" aria-hidden="true">◇</div>
-			<h2 class="<?php echo esc_attr( $ui->cls( 'empty__title' ) ); ?>"><?php esc_html_e( 'No entries yet', 'wiedenroth-technologies-sentrygate' ); ?></h2>
-			<p class="<?php echo esc_attr( $ui->cls( 'empty__text' ) ); ?>">
-				<?php esc_html_e( 'Either it was quiet, or the module was only just turned on.', 'wiedenroth-technologies-sentrygate' ); ?>
-			</p>
+	<div class="<?php echo esc_attr( $ui->cls( 'card', 'flush' ) ); ?>">
+		<?php $ui->heading( __( 'Recent events', 'wiedenroth-technologies-sentrygate' ) ); ?>
+		<div class="<?php echo esc_attr( $ui->cls( 'table-wrap' ) ); ?>">
+			<?php
+			$ui->empty_state(
+				__( 'No entries yet', 'wiedenroth-technologies-sentrygate' ),
+				__( 'Either it was quiet, or the module was only just turned on.', 'wiedenroth-technologies-sentrygate' )
+			);
+			?>
 		</div>
 	</div>
 <?php else : ?>
@@ -104,22 +111,22 @@ $entries = SentryGate_Options::module_enabled( 'audit_log' ) ? SentryGate_Audit_
 			<table class="<?php echo esc_attr( $ui->cls( 'table' ) ); ?>">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( 'Date', 'wiedenroth-technologies-sentrygate' ); ?></th>
-						<th><?php esc_html_e( 'Type', 'wiedenroth-technologies-sentrygate' ); ?></th>
-						<th><?php esc_html_e( 'Level', 'wiedenroth-technologies-sentrygate' ); ?></th>
-						<th><?php esc_html_e( 'What happened', 'wiedenroth-technologies-sentrygate' ); ?></th>
-						<th><?php esc_html_e( 'IP', 'wiedenroth-technologies-sentrygate' ); ?></th>
-						<th><?php esc_html_e( 'User', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Date', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Type', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Level', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'What happened', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'IP', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'User', 'wiedenroth-technologies-sentrygate' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php foreach ( $entries as $entry ) : ?>
 						<tr>
-							<td><?php echo esc_html( SentryGate_Audit_Log::format_created_at( (string) $entry->created_at ) ); ?></td>
+							<td><span class="<?php echo esc_attr( $ui->cls( 'table__date' ) ); ?>"><?php echo esc_html( SentryGate_Audit_Log::format_created_at( (string) $entry->created_at ) ); ?></span></td>
 							<td><code><?php echo esc_html( (string) $entry->event_type ); ?></code></td>
 							<td><?php echo esc_html( (string) $entry->severity ); ?></td>
-							<td><?php echo esc_html( (string) $entry->message ); ?></td>
-							<td><?php echo esc_html( (string) $entry->ip_address ); ?></td>
+							<td><span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( (string) $entry->message ); ?></span></td>
+							<td><span class="<?php echo esc_attr( $ui->cls( 'table__num' ) ); ?>"><?php echo esc_html( (string) $entry->ip_address ); ?></span></td>
 							<td><?php echo esc_html( (string) $entry->username ); ?></td>
 						</tr>
 					<?php endforeach; ?>

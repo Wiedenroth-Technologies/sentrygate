@@ -4,12 +4,36 @@
 (function () {
 	'use strict';
 
+	/**
+	 * Update the visible filename next to a styled file picker.
+	 */
+	function initFileFields() {
+		document.querySelectorAll('[data-wt-file-input]').forEach(function (input) {
+			var root = input.closest('[class*="-wt-file-field"]') || input.parentElement;
+			if (!root) {
+				return;
+			}
+			var nameEl = root.querySelector('[data-wt-file-name]');
+			if (!nameEl) {
+				return;
+			}
+			var empty = input.getAttribute('data-wt-file-empty') || '';
+			input.addEventListener('change', function () {
+				var file = input.files && input.files[0];
+				nameEl.textContent = file ? file.name : empty;
+			});
+		});
+	}
+
+	initFileFields();
+
 	var btn = document.getElementById('sentrygate-run-checksum');
 	if (!btn || typeof SentryGateAdmin === 'undefined') {
 		return;
 	}
 
 	var i18n = SentryGateAdmin.i18n || {};
+	var cssPrefix = SentryGateAdmin.cssPrefix || 'wiedenroth-technologies-sentrygate-wt';
 	var statusEl = document.getElementById('sentrygate-checksum-status');
 	var resultEl = document.getElementById('sentrygate-checksum-result');
 
@@ -59,15 +83,26 @@
 			});
 	});
 
+	function cls(part, modifiers) {
+		var base = cssPrefix + '-' + part;
+		var out = base;
+		if (!modifiers) {
+			return out;
+		}
+		String(modifiers).trim().split(/\s+/).forEach(function (mod) {
+			if (mod) {
+				out += ' ' + base + '--' + mod;
+			}
+		});
+		return out;
+	}
+
 	function setStatus(text, state) {
 		if (!statusEl) {
 			return;
 		}
 		statusEl.textContent = text;
-		statusEl.className = 'sentrygate-wt-check-status';
-		if (state) {
-			statusEl.classList.add('sentrygate-wt-check-status--' + state);
-		}
+		statusEl.className = cls('check-status', state || '');
 	}
 
 	function renderResult(d) {
@@ -78,21 +113,21 @@
 		var mismatch = d.mismatches || [];
 		var missing = d.missing || [];
 		var checked = d.checked || 0;
-		var ok = !!d.ok && mismatch.length === 0 && missing.length === 0;
+		var ok = !!d.ok && !mismatch.length && !missing.length;
 		var tone = ok ? 'ok' : 'warn';
-		var html = '';
 
-		html += '<section class="sentrygate-wt-card sentrygate-wt-card--flush sentrygate-wt-card--result">';
-		html += '<div class="sentrygate-wt-result__banner sentrygate-wt-result__banner--' + tone + '">';
-		html += '<span class="sentrygate-wt-result__icon" aria-hidden="true">' + statSvg(ok ? 'check' : 'warn') + '</span>';
-		html += '<div class="sentrygate-wt-result__copy">';
-		html += '<p class="sentrygate-wt-result__eyebrow">' + escapeHtml(i18n.lastTitle || 'Last result') + '</p>';
-		html += '<h2 class="sentrygate-wt-result__title">' + escapeHtml(ok ? (i18n.okTitle || '') : (i18n.warnTitle || '')) + '</h2>';
-		html += '<p class="sentrygate-wt-result__text">' + escapeHtml(ok ? (i18n.okText || '') : (i18n.warnText || '')) + '</p>';
+		var html = '';
+		html += '<section class="' + cls('card', 'flush result') + '">';
+		html += '<div class="' + cls('result__banner', tone) + '">';
+		html += '<span class="' + cls('result__icon') + '" aria-hidden="true">' + statSvg(ok ? 'check' : 'warn') + '</span>';
+		html += '<div class="' + cls('result__copy') + '">';
+		html += '<p class="' + cls('result__eyebrow') + '">' + escapeHtml(i18n.lastTitle || 'Last result') + '</p>';
+		html += '<h2 class="' + cls('result__title') + '">' + escapeHtml(ok ? (i18n.okTitle || '') : (i18n.warnTitle || '')) + '</h2>';
+		html += '<p class="' + cls('result__text') + '">' + escapeHtml(ok ? (i18n.okText || '') : (i18n.warnText || '')) + '</p>';
 		html += '</div></div>';
 
-		html += '<div class="sentrygate-wt-result__body">';
-		html += '<div class="sentrygate-wt-stats">';
+		html += '<div class="' + cls('result__body') + '">';
+		html += '<div class="' + cls('stats') + '">';
 		html += statHtml(String(checked), i18n.statChecked || 'Files checked', 'accent', 'shield');
 		html += statHtml(
 			String(mismatch.length),
@@ -109,7 +144,7 @@
 		html += '</div>';
 
 		if (d.time_label || d.version) {
-			html += '<ul class="sentrygate-wt-result__meta">';
+			html += '<ul class="' + cls('result__meta') + '">';
 			if (d.time_label) {
 				html += metaChipHtml(i18n.metaChecked || 'Last checked', d.time_label);
 			}
@@ -135,19 +170,18 @@
 	}
 
 	function metaChipHtml(label, value) {
-		return '<li class="sentrygate-wt-result__chip">' +
-			'<span class="sentrygate-wt-result__chip-label">' + escapeHtml(label) + '</span>' +
-			'<span class="sentrygate-wt-result__chip-value">' + escapeHtml(value) + '</span>' +
+		return '<li class="' + cls('result__chip') + '">' +
+			'<span class="' + cls('result__chip-label') + '">' + escapeHtml(label) + '</span>' +
+			'<span class="' + cls('result__chip-value') + '">' + escapeHtml(value) + '</span>' +
 			'</li>';
 	}
 
 	function statHtml(value, label, mod, icon) {
-		var cls = 'sentrygate-wt-stat' + (mod ? ' sentrygate-wt-stat--' + mod : '');
-		return '<div class="' + cls + '">' +
-			'<span class="sentrygate-wt-stat__icon" aria-hidden="true">' + statSvg(icon) + '</span>' +
-			'<div class="sentrygate-wt-stat__body">' +
-			'<p class="sentrygate-wt-stat__label">' + escapeHtml(label) + '</p>' +
-			'<p class="sentrygate-wt-stat__value">' + escapeHtml(value) + '</p>' +
+		return '<div class="' + cls('stat', mod || '') + '">' +
+			'<span class="' + cls('stat__icon') + '" aria-hidden="true">' + statSvg(icon) + '</span>' +
+			'<div class="' + cls('stat__body') + '">' +
+			'<p class="' + cls('stat__label') + '">' + escapeHtml(label) + '</p>' +
+			'<p class="' + cls('stat__value') + '">' + escapeHtml(value) + '</p>' +
 			'</div></div>';
 	}
 
@@ -164,21 +198,26 @@
 
 	function fileCardHtml(title, files) {
 		var rows = files.map(function (file) {
-			return '<tr><td><code class="sentrygate-wt-file">' + escapeHtml(file) + '</code></td></tr>';
+			return '<tr><td><code class="' + cls('file') + '">' + escapeHtml(file) + '</code></td></tr>';
 		}).join('');
-		return '<div class="sentrygate-wt-card sentrygate-wt-card--flush">' +
-			'<div class="sentrygate-wt-card__head"><h2 class="sentrygate-wt-card__title">' + escapeHtml(title) + '</h2></div>' +
-			'<div class="sentrygate-wt-table-wrap"><table class="sentrygate-wt-table">' +
+		return '<div class="' + cls('card', 'flush') + '">' +
+			'<div class="' + cls('card__head') + '"><h2 class="' + cls('card__title') + '">' + escapeHtml(title) + '</h2></div>' +
+			'<div class="' + cls('table-wrap') + '"><table class="' + cls('table') + '">' +
 			'<thead><tr><th scope="col">' + escapeHtml(i18n.fileCol || 'File') + '</th></tr></thead>' +
 			'<tbody>' + rows + '</tbody></table></div></div>';
 	}
 
 	function noticeHtml(type, message, title) {
-		var html = '<div class="sentrygate-wt-notice sentrygate-wt-notice--' + type + '" role="status">';
+		var html = '<div class="' + cls('notice', type) + '" role="status">';
 		if (title) {
-			html += '<p class="sentrygate-wt-notice__title">' + title + '</p>';
+			html += '<div class="' + cls('notice__main') + '">';
+			html += '<p class="' + cls('notice__title') + '">' + title + '</p>';
+			html += '<p class="' + cls('notice__text') + '">' + message + '</p></div>';
+		} else {
+			html += '<div class="' + cls('notice__main') + '">';
+			html += '<p class="' + cls('notice__text') + '">' + message + '</p></div>';
 		}
-		html += '<p class="sentrygate-wt-notice__text">' + message + '</p></div>';
+		html += '</div>';
 		return html;
 	}
 

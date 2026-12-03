@@ -959,6 +959,7 @@ class SentryGate_Two_Factor {
 
 	/**
 	 * Admin notice when role requires 2FA but not enabled.
+	 * Only on SentryGate admin screens (no global WP notices).
 	 */
 	public function setup_admin_notice(): void {
 		$user = wp_get_current_user();
@@ -968,6 +969,14 @@ class SentryGate_Two_Factor {
 
 		$page = isset( $_GET['page'] ) ? sanitize_key( (string) wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( self::PAGE_SLUG === $page ) {
+			return;
+		}
+
+		if ( ! function_exists( 'get_current_screen' ) ) {
+			return;
+		}
+		$screen = get_current_screen();
+		if ( ! $screen || ! SentryGate_Admin_Ui::is_registered_page_hook( (string) $screen->id ) ) {
 			return;
 		}
 
