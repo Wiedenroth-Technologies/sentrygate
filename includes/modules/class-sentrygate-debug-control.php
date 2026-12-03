@@ -31,9 +31,18 @@ class SentryGate_Debug_Control {
 
 	/**
 	 * Show admin notice when debug constants diverge from production recommendations.
+	 * Only on SentryGate admin screens (no global WP notices).
 	 */
 	public function admin_notice(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		if ( ! function_exists( 'get_current_screen' ) ) {
+			return;
+		}
+		$screen = get_current_screen();
+		if ( ! $screen || ! SentryGate_Admin_Ui::is_registered_page_hook( (string) $screen->id ) ) {
 			return;
 		}
 

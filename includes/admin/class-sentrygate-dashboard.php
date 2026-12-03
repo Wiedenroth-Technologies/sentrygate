@@ -1,6 +1,6 @@
 <?php
 /**
- * WP Dashboard widget with traffic-light status.
+ * Module status helpers for the SentryGate overview page.
  *
  * @package SentryGate
  */
@@ -15,21 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Class SentryGate_Dashboard
  */
 class SentryGate_Dashboard {
-
-	/**
-	 * Register dashboard widget.
-	 */
-	public function register_widget(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		wp_add_dashboard_widget(
-			'sentrygate_status_widget',
-			'SentryGate – Security status',
-			array( $this, 'render_widget' )
-		);
-	}
 
 	/**
 	 * Collect all module statuses.
@@ -58,24 +43,5 @@ class SentryGate_Dashboard {
 		}
 
 		return $statuses;
-	}
-
-	/**
-	 * Render widget content.
-	 */
-	public function render_widget(): void {
-		echo '<p class="description">' . esc_html__( 'Green = active, yellow = check, red = off. See details under SentryGate.', 'wiedenroth-technologies-sentrygate' ) . '</p>';
-		$statuses = self::all_statuses();
-		echo '<table class="widefat striped"><tbody>';
-		foreach ( $statuses as $row ) {
-			printf(
-				'<tr><td><span class="sentrygate-ampel sentrygate-ampel--%1$s" aria-hidden="true"></span> %2$s</td><td>%3$s</td></tr>',
-				esc_attr( $row['status'] ),
-				esc_html( $row['label'] ),
-				esc_html( $row['message'] )
-			);
-		}
-		echo '</tbody></table>';
-		echo '<p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=' . SENTRYGATE_SLUG ) ) . '">' . esc_html__( 'Open all settings', 'wiedenroth-technologies-sentrygate' ) . '</a></p>';
 	}
 }

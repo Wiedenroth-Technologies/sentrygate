@@ -116,7 +116,7 @@ if ( ! function_exists( 'sentrygate_render_integrity_result' ) ) {
 	 * @param array<int, mixed> $files Paths.
 	 */
 	function sentrygate_integrity_file_card( SentryGate_Admin_Ui $ui, string $title, array $files ): void {
-		echo '<div class="' . esc_attr( $ui->cls( 'card', 'flush' ) ) . '">';
+		echo '<div class="' . esc_attr( $ui->cls( 'card' ) ) . '">';
 		$ui->heading( $title );
 		echo '<div class="' . esc_attr( $ui->cls( 'table-wrap' ) ) . '">';
 		echo '<table class="' . esc_attr( $ui->cls( 'table' ) ) . '">';
@@ -176,32 +176,14 @@ $last = SentryGate_Core_Integrity::last_result();
 </div>
 
 <?php
-$cta_href = add_query_arg(
+$promo_href = add_query_arg(
 	'url',
 	home_url( '/' ),
 	'https://wiedenroth.tech/tools/sicherheits-checker'
 );
+$ui->promo(
+	__( 'Scan the site from the outside: The check above inspects files on this server. The security checker inspects TLS, headers, login, and visible gaps. Publicly reachable pages only, about 20–40 seconds. Not a penetration test.', 'wiedenroth-technologies-sentrygate' ),
+	$promo_href,
+	__( 'Check site', 'wiedenroth-technologies-sentrygate' )
+);
 ?>
-<aside class="<?php echo esc_attr( $ui->cls( 'cta' ) ); ?>">
-	<div class="<?php echo esc_attr( $ui->cls( 'cta__row' ) ); ?>">
-		<div class="<?php echo esc_attr( $ui->cls( 'cta__copy' ) ); ?>">
-			<p class="<?php echo esc_attr( $ui->cls( 'cta__badge' ) ); ?>">
-				<span class="<?php echo esc_attr( $ui->cls( 'cta__badge-icon' ) ); ?>" aria-hidden="true">
-					<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-				</span>
-				<?php esc_html_e( 'Wiedenroth Technologies security check', 'wiedenroth-technologies-sentrygate' ); ?>
-			</p>
-			<h2 class="<?php echo esc_attr( $ui->cls( 'cta__title' ) ); ?>"><?php esc_html_e( 'Scan the site from the outside', 'wiedenroth-technologies-sentrygate' ); ?></h2>
-			<p class="<?php echo esc_attr( $ui->cls( 'cta__lead' ) ); ?>"><?php esc_html_e( 'The check above inspects files on this server. The security checker inspects the site from the outside: TLS, headers, login, and visible gaps.', 'wiedenroth-technologies-sentrygate' ); ?></p>
-		</div>
-		<div class="<?php echo esc_attr( $ui->cls( 'cta__action' ) ); ?>">
-			<a class="<?php echo esc_attr( $ui->cls( 'cta__go' ) ); ?>" href="<?php echo esc_url( $cta_href ); ?>" target="_blank" rel="noopener noreferrer">
-				<?php esc_html_e( 'Check site', 'wiedenroth-technologies-sentrygate' ); ?> →
-			</a>
-		</div>
-	</div>
-	<div class="<?php echo esc_attr( $ui->cls( 'cta__foot' ) ); ?>">
-		<p class="<?php echo esc_attr( $ui->cls( 'cta__hint' ) ); ?>"><?php esc_html_e( 'The scan reads only publicly visible information. Not a penetration test, and no exploits. The result is a first technical assessment.', 'wiedenroth-technologies-sentrygate' ); ?></p>
-		<p class="<?php echo esc_attr( $ui->cls( 'cta__note' ) ); ?>"><?php esc_html_e( 'Publicly reachable pages only. Non-invasive, about 20–40 seconds.', 'wiedenroth-technologies-sentrygate' ); ?></p>
-	</div>
-</aside>

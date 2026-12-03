@@ -1,6 +1,7 @@
 /**
- * Wiedenroth admin UI kit.
- * Copy into product plugins. __SLUG__ is replaced at enqueue time.
+ * Wiedenroth Admin Kit (kanonisch).
+ * Platzhalter __SLUG__ wird beim Enqueue bzw. per sync.sh ersetzt.
+ * Version: siehe KIT_VERSION im Repo-Root.
  */
 
 .__SLUG__-wt-app {
@@ -13,7 +14,7 @@
 	--wt-primary: #27335a;
 	--wt-primary-hover: #1c2648;
 	--wt-primary-soft: #e9ebf1;
-	--wt-secondary: #fea95c;
+	--wt-secondary: #FE9A5C;
 	--wt-secondary-hover: #f0943d;
 	--wt-secondary-soft: #fff3e6;
 	--wt-ok: #1b7a4e;
@@ -195,11 +196,14 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 
 .__SLUG__-wt-header__logo {
 	display: block;
-	width: auto;
-	height: 32px;
-	max-width: none;
-	max-height: 32px;
+	box-sizing: border-box;
+	width: 50px;
+	height: 50px;
+	max-width: 50px;
+	max-height: 50px;
 	object-fit: contain;
+	border-radius: 10px;
+	flex: 0 0 50px;
 }
 
 .__SLUG__-wt-tagline {
@@ -244,13 +248,13 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 .__SLUG__-wt-content {
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
+	gap: var(--wt-space);
 }
 
 .__SLUG__-wt-content > form {
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
+	gap: var(--wt-space);
 }
 
 .__SLUG__-wt-grid {
@@ -388,7 +392,6 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 	margin: 0;
 	padding: 12px 16px;
 	border: 1px solid var(--wt-border);
-	border-left-width: 3px;
 	border-radius: var(--wt-radius);
 	background: var(--wt-surface);
 }
@@ -404,19 +407,65 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 }
 
 .__SLUG__-wt-notice--info {
-	border-left-color: var(--wt-info);
+	border-color: #c8ced8;
+	background: var(--wt-info-soft);
 }
 
 .__SLUG__-wt-notice--success {
-	border-left-color: var(--wt-ok);
+	border-color: #b7dcc8;
+	background: var(--wt-ok-soft);
 }
 
 .__SLUG__-wt-notice--warning {
-	border-left-color: var(--wt-warn);
+	border-color: #e6d7a8;
+	background: var(--wt-warn-soft);
 }
 
 .__SLUG__-wt-notice--error {
-	border-left-color: var(--wt-danger);
+	border-color: #f0c4c0;
+	background: var(--wt-danger-soft);
+}
+
+/* WordPress-Core-Notices im Plugin-Bereich: gleicher Rahmen ohne Farbbalken. */
+.__SLUG__-wt-app .notice,
+.__SLUG__-wt-app .updated,
+.__SLUG__-wt-app .error,
+.__SLUG__-wt-inbox__panel > .notice,
+.__SLUG__-wt-inbox__panel > .updated,
+.__SLUG__-wt-inbox__panel > .error {
+	border: 1px solid var(--wt-border) !important;
+	border-left-width: 1px !important;
+	border-radius: var(--wt-radius);
+	box-shadow: none;
+	background: var(--wt-surface);
+}
+
+.__SLUG__-wt-app .notice-success,
+.__SLUG__-wt-app .updated,
+.__SLUG__-wt-inbox__panel > .notice-success,
+.__SLUG__-wt-inbox__panel > .updated {
+	border-color: #b7dcc8 !important;
+	background: var(--wt-ok-soft);
+}
+
+.__SLUG__-wt-app .notice-warning,
+.__SLUG__-wt-inbox__panel > .notice-warning {
+	border-color: #e6d7a8 !important;
+	background: var(--wt-warn-soft);
+}
+
+.__SLUG__-wt-app .notice-error,
+.__SLUG__-wt-app .error,
+.__SLUG__-wt-inbox__panel > .notice-error,
+.__SLUG__-wt-inbox__panel > .error {
+	border-color: #f0c4c0 !important;
+	background: var(--wt-danger-soft);
+}
+
+.__SLUG__-wt-app .notice-info,
+.__SLUG__-wt-inbox__panel > .notice-info {
+	border-color: #c8ced8 !important;
+	background: var(--wt-info-soft);
 }
 
 .__SLUG__-wt-notice a:not([class*="-wt-btn"]) {
@@ -638,6 +687,11 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 	border-top: 1px solid var(--wt-border);
 }
 
+.__SLUG__-wt-card--flush > .__SLUG__-wt-actions {
+	margin: 0;
+	padding: 16px 24px;
+}
+
 .__SLUG__-wt-app form > .__SLUG__-wt-actions {
 	margin: 0;
 	padding: 0;
@@ -787,23 +841,12 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 
 .__SLUG__-wt-table-wrap {
 	overflow-x: auto;
-	border: 1px solid var(--wt-border);
-	border-radius: var(--wt-radius);
-	background: var(--wt-surface);
-}
-
-.__SLUG__-wt-card--flush > .__SLUG__-wt-table-wrap {
-	border: 0;
-	border-top: 1px solid var(--wt-border);
-	border-radius: 0;
-	background: transparent;
 }
 
 .__SLUG__-wt-table {
 	width: 100%;
 	margin: 0;
-	border-collapse: separate;
-	border-spacing: 0;
+	border-collapse: collapse;
 }
 
 .__SLUG__-wt-table th,
@@ -818,7 +861,7 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 	color: var(--wt-muted);
 	font-size: 12px;
 	font-weight: 600;
-	background: var(--wt-surface-muted);
+	background: transparent;
 }
 
 .__SLUG__-wt-table tbody th {
@@ -829,12 +872,14 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 }
 
 .__SLUG__-wt-table tbody tr:last-child > th,
-.__SLUG__-wt-table tbody tr:last-child > td {
+.__SLUG__-wt-table tbody tr:last-child > td,
+.__SLUG__-wt-table tr:last-child td {
 	border-bottom: 0;
 }
 
 .__SLUG__-wt-table tbody tr:hover > th,
-.__SLUG__-wt-table tbody tr:hover > td {
+.__SLUG__-wt-table tbody tr:hover > td,
+.__SLUG__-wt-table tbody tr:hover td {
 	background: #fafbfc;
 }
 
@@ -844,10 +889,10 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px 20px;
-	margin: 0;
-	padding: 14px 24px;
-	border-top: 1px solid var(--wt-border);
-	background: var(--wt-surface);
+	margin: 16px 0 0;
+	padding: 0;
+	border-top: 0;
+	background: transparent;
 }
 
 .__SLUG__-wt-pagination__summary {
@@ -1034,9 +1079,9 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 	justify-content: space-between;
 	flex-wrap: wrap;
 	gap: 12px 24px;
-	margin: 32px 0 0;
-	padding-top: 20px;
-	border-top: 1px solid var(--wt-border);
+	margin: var(--wt-space) 0 0;
+	padding-top: 0;
+	border-top: 0;
 }
 
 .__SLUG__-wt-footer__links {
@@ -1124,7 +1169,7 @@ body.__SLUG__-wt-screen #wpfooter .__SLUG__-wt-footer {
 	margin: 0 0 8px;
 	padding: 0 0 12px;
 	border-top: 0;
-	border-bottom: 1px solid var(--wt-border);
+	border-bottom: 0;
 }
 
 .__SLUG__-wt-link-list,
@@ -1386,6 +1431,33 @@ a.__SLUG__-wt-step:hover .__SLUG__-wt-tile__external {
 	border-radius: 4px;
 }
 
+
+.__SLUG__-wt-promo {
+	margin: 0;
+	padding: 10px 14px;
+	border: 1px solid var(--wt-border);
+	border-radius: 8px;
+	background: var(--wt-surface-muted);
+	color: var(--wt-muted);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.__SLUG__-wt-promo a {
+	color: var(--wt-muted);
+	font-weight: 500;
+	text-decoration: underline;
+}
+
+.__SLUG__-wt-promo a:hover,
+.__SLUG__-wt-promo a:focus {
+	color: var(--wt-text);
+}
+
+.__SLUG__-wt-promo__text {
+	margin: 0;
+}
+
 .__SLUG__-wt-dialog {
 	width: auto;
 	max-width: none;
@@ -1515,7 +1587,10 @@ a.__SLUG__-wt-step:hover .__SLUG__-wt-tile__external {
 
 .__SLUG__-wt-dialog__footer {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: flex-end;
+	align-items: center;
+	gap: 8px;
 	padding: 12px 16px 16px;
 	border-top: 1px solid var(--wt-border);
 }

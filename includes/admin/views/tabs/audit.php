@@ -98,7 +98,7 @@ $entries = SentryGate_Options::module_enabled( 'audit_log' ) ? SentryGate_Audit_
 		</div>
 	</div>
 <?php else : ?>
-	<div class="<?php echo esc_attr( $ui->cls( 'card', 'flush' ) ); ?>">
+	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
 		<?php $ui->heading( __( 'Recent events', 'wiedenroth-technologies-sentrygate' ) ); ?>
 		<div class="<?php echo esc_attr( $ui->cls( 'table-wrap' ) ); ?>">
 			<table class="<?php echo esc_attr( $ui->cls( 'table' ) ); ?>">

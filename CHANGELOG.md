@@ -2,6 +2,10 @@
 
 All notable changes to SentryGate are documented in this file.
 
+## Unreleased
+
+* Admin-UI an das gemeinsame Wiedenroth Admin-Kit 1.0.0 angeglichen (Sync von CSS/JS/Helfer, Tabellen in gepolsterten Cards, Tool-Hinweis als `wt-promo`, kein Dashboard-Widget, keine globalen Admin-Notices außerhalb der Plugin-Seiten).
+
 ## 1.1.1 - 2026-11-30
 
 Robust symbol challenge without transients (works with object/page caches and WordPress in a subdirectory), 30-minute lifetime with automatic refresh, expired/reused/invalid challenges no longer count toward lockout, explicit no-cache headers on the login page, audit log throttling, Site Health check, and bundled German translations.

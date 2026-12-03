@@ -75,7 +75,7 @@ $sentrygate_htaccess_hint = '' !== $sentrygate_htaccess_path
 <?php endif; ?>
 
 <?php if ( ! empty( $options['show_permission_checks'] ) ) : ?>
-	<div class="<?php echo esc_attr( $ui->cls( 'card', 'flush' ) ); ?>">
+	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
 		<?php $ui->heading( __( 'File permissions – for review only', 'wiedenroth-technologies-sentrygate' ), __( '"Check" means the permissions look unusual. Do not change anything yourself if you are unsure – ask your host or agency.', 'wiedenroth-technologies-sentrygate' ) ); ?>
 		<div class="<?php echo esc_attr( $ui->cls( 'table-wrap' ) ); ?>">
 			<table class="<?php echo esc_attr( $ui->cls( 'table' ) ); ?>">

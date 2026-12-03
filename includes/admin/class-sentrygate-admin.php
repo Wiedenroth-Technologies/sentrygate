@@ -346,7 +346,7 @@ class SentryGate_Admin {
 	}
 
 	/**
-	 * Admin notice when setup is still unfinished (e.g. after bulk activation).
+	 * Admin notice when setup is still unfinished (only on SentryGate screens).
 	 */
 	public function maybe_setup_notice(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -356,22 +356,13 @@ class SentryGate_Admin {
 			return;
 		}
 		if ( ! $this->ui->is_own_screen() ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$page = isset( $_GET['page'] ) ? sanitize_key( (string) wp_unslash( $_GET['page'] ) ) : '';
-			if ( SENTRYGATE_SLUG === $page ) {
-				return;
-			}
-			// Only show on Plugins / Dashboard after activation, not on every admin screen.
-			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-			if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'dashboard' ), true ) ) {
-				return;
-			}
-		} else {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$tab = isset( $_GET['tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['tab'] ) ) : 'dashboard';
-			if ( 'setup' === $tab ) {
-				return;
-			}
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['tab'] ) ) : 'dashboard';
+		if ( 'setup' === $tab ) {
+			return;
 		}
 
 		$url = self::setup_url( 'welcome' );

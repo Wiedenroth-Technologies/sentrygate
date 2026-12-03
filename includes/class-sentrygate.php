@@ -102,9 +102,6 @@ final class SentryGate {
 		$this->loader->add_action( 'admin_post_sentrygate_restart_setup', $admin, 'handle_restart_setup' );
 		$this->loader->add_action( 'admin_post_sentrygate_skip_setup', $admin, 'handle_skip_setup' );
 		$this->loader->add_filter( 'plugin_action_links_' . SENTRYGATE_PLUGIN_BASENAME, $admin, 'action_links' );
-
-		$dashboard = new SentryGate_Dashboard();
-		$this->loader->add_action( 'wp_dashboard_setup', $dashboard, 'register_widget' );
 	}
 
 	/**
