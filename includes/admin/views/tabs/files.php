@@ -82,18 +82,15 @@ $sentrygate_htaccess_hint = '' !== $sentrygate_htaccess_path
 			<table class="<?php echo esc_attr( $ui->cls( 'table' ) ); ?>">
 				<thead>
 					<tr>
-						<th scope="col"><?php esc_html_e( 'Path', 'wiedenroth-technologies-sentrygate' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Status', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Path', 'wiedenroth-technologies-sentrygate' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Permissions', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Note', 'wiedenroth-technologies-sentrygate' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php foreach ( $sentrygate_report as $sentrygate_row ) : ?>
 						<tr>
-							<th scope="row">
-								<span class="<?php echo esc_attr( $ui->cls( 'table__primary' ) ); ?>"><?php echo esc_html( $sentrygate_row['path'] ); ?></span>
-								<span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( $sentrygate_row['note'] ); ?></span>
-							</th>
 							<td>
 								<?php
 								if ( $sentrygate_row['ok'] ) {
@@ -103,7 +100,9 @@ $sentrygate_htaccess_hint = '' !== $sentrygate_htaccess_path
 								}
 								?>
 							</td>
+							<td><strong class="<?php echo esc_attr( $ui->cls( 'table__primary' ) ); ?>"><?php echo esc_html( $sentrygate_row['path'] ); ?></strong></td>
 							<td><span class="<?php echo esc_attr( $ui->cls( 'table__num' ) ); ?>"><?php echo esc_html( $sentrygate_row['perms'] ); ?></span></td>
+							<td><span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( $sentrygate_row['note'] ); ?></span></td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>

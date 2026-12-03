@@ -164,7 +164,7 @@
 
 	function fileCardHtml(title, files) {
 		var rows = files.map(function (file) {
-			return '<tr><th scope="row"><span class="sentrygate-wt-table__primary">' + escapeHtml(file) + '</span></th></tr>';
+			return '<tr><td><code class="sentrygate-wt-file">' + escapeHtml(file) + '</code></td></tr>';
 		}).join('');
 		return '<div class="sentrygate-wt-card sentrygate-wt-card--flush">' +
 			'<div class="sentrygate-wt-card__head"><h2 class="sentrygate-wt-card__title">' + escapeHtml(title) + '</h2></div>' +

@@ -111,8 +111,10 @@ $entries = SentryGate_Options::module_enabled( 'audit_log' ) ? SentryGate_Audit_
 			<table class="<?php echo esc_attr( $ui->cls( 'table' ) ); ?>">
 				<thead>
 					<tr>
-						<th scope="col"><?php esc_html_e( 'Event', 'wiedenroth-technologies-sentrygate' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Date', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Type', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Level', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'What happened', 'wiedenroth-technologies-sentrygate' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'IP', 'wiedenroth-technologies-sentrygate' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'User', 'wiedenroth-technologies-sentrygate' ); ?></th>
 					</tr>
@@ -120,19 +122,10 @@ $entries = SentryGate_Options::module_enabled( 'audit_log' ) ? SentryGate_Audit_
 				<tbody>
 					<?php foreach ( $entries as $entry ) : ?>
 						<tr>
-							<th scope="row">
-								<span class="<?php echo esc_attr( $ui->cls( 'table__primary' ) ); ?>"><?php echo esc_html( (string) $entry->message ); ?></span>
-								<span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>">
-									<?php
-									echo esc_html(
-										trim(
-											(string) $entry->event_type . ' · ' . (string) $entry->severity
-										)
-									);
-									?>
-								</span>
-							</th>
 							<td><span class="<?php echo esc_attr( $ui->cls( 'table__date' ) ); ?>"><?php echo esc_html( SentryGate_Audit_Log::format_created_at( (string) $entry->created_at ) ); ?></span></td>
+							<td><code><?php echo esc_html( (string) $entry->event_type ); ?></code></td>
+							<td><?php echo esc_html( (string) $entry->severity ); ?></td>
+							<td><span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( (string) $entry->message ); ?></span></td>
 							<td><span class="<?php echo esc_attr( $ui->cls( 'table__num' ) ); ?>"><?php echo esc_html( (string) $entry->ip_address ); ?></span></td>
 							<td><?php echo esc_html( (string) $entry->username ); ?></td>
 						</tr>

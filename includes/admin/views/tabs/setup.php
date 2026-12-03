@@ -274,19 +274,18 @@ $include_tfa = SentryGate_Options::module_enabled( 'two_factor' );
 			<table class="<?php echo esc_attr( $ui->cls( 'table' ) ); ?>">
 				<thead>
 					<tr>
-						<th scope="col"><?php esc_html_e( 'Module', 'wiedenroth-technologies-sentrygate' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Status', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Module', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Notes', 'wiedenroth-technologies-sentrygate' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php foreach ( SentryGate_Modules::visible_definitions() as $meta ) : ?>
 						<?php $on = ! empty( $options[ $meta['option'] ] ); ?>
 						<tr>
-							<th scope="row">
-								<span class="<?php echo esc_attr( $ui->cls( 'table__primary' ) ); ?>"><?php echo esc_html( $meta['label'] ); ?></span>
-								<span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( $meta['desc'] ); ?></span>
-							</th>
 							<td><?php SentryGate_Admin::status_badge( $ui, $on ? 'active' : 'inactive' ); ?></td>
+							<td><strong class="<?php echo esc_attr( $ui->cls( 'table__primary' ) ); ?>"><?php echo esc_html( $meta['label'] ); ?></strong></td>
+							<td><span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( $meta['desc'] ); ?></span></td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>

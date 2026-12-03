@@ -23,12 +23,13 @@ if ( ! function_exists( 'sentrygate_render_integrity_result' ) ) {
 	 */
 	function sentrygate_render_integrity_result( SentryGate_Admin_Ui $ui, ?array $last ): void {
 		if ( null === $last ) {
-			echo '<div class="' . esc_attr( $ui->cls( 'card', 'flush' ) ) . '">';
-			echo '<div class="' . esc_attr( $ui->cls( 'table-wrap' ) ) . '">';
-			$ui->empty_state(
-				__( 'No check yet', 'wiedenroth-technologies-sentrygate' ),
-				__( 'Run the check to compare the WordPress core files with the official list from wordpress.org.', 'wiedenroth-technologies-sentrygate' )
-			);
+			echo '<div class="' . esc_attr( $ui->cls( 'card' ) ) . '">';
+			echo '<div class="' . esc_attr( $ui->cls( 'empty' ) ) . '">';
+			SentryGate_Admin::empty_icon( $ui, 'shield-check' );
+			echo '<h2 class="' . esc_attr( $ui->cls( 'empty__title' ) ) . '">' . esc_html__( 'No check yet', 'wiedenroth-technologies-sentrygate' ) . '</h2>';
+			echo '<p class="' . esc_attr( $ui->cls( 'empty__text' ) ) . '">';
+			echo esc_html__( 'Run the check to compare the WordPress core files with the official list from wordpress.org.', 'wiedenroth-technologies-sentrygate' );
+			echo '</p>';
 			echo '</div></div>';
 			return;
 		}
@@ -121,7 +122,7 @@ if ( ! function_exists( 'sentrygate_render_integrity_result' ) ) {
 		echo '<table class="' . esc_attr( $ui->cls( 'table' ) ) . '">';
 		echo '<thead><tr><th scope="col">' . esc_html__( 'File', 'wiedenroth-technologies-sentrygate' ) . '</th></tr></thead><tbody>';
 		foreach ( $files as $file ) {
-			echo '<tr><th scope="row"><span class="' . esc_attr( $ui->cls( 'table__primary' ) ) . '">' . esc_html( (string) $file ) . '</span></th></tr>';
+			echo '<tr><td><code class="' . esc_attr( $ui->cls( 'file' ) ) . '">' . esc_html( (string) $file ) . '</code></td></tr>';
 		}
 		echo '</tbody></table></div></div>';
 	}
