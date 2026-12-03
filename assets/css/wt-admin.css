@@ -907,6 +907,10 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 	vertical-align: middle;
 }
 
+.__SLUG__-wt-table .__SLUG__-wt-badge {
+	margin: 0;
+}
+
 .__SLUG__-wt-table tbody th {
 	background: transparent;
 	color: var(--wt-text);

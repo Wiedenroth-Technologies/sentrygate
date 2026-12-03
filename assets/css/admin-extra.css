@@ -623,6 +623,10 @@ button.__SLUG__-wt-tile:focus {
 	margin: 0 0 12px;
 }
 
+.__SLUG__-wt-table .__SLUG__-wt-badge {
+	margin: 0;
+}
+
 .__SLUG__-wt-tabs {
 	flex-wrap: wrap;
 	row-gap: 6px;
