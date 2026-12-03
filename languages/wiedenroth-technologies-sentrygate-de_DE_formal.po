@@ -980,18 +980,6 @@ msgstr "Nur öffentlich erreichbare Seiten. Nicht-invasiv, etwa 20-40 Sekunden."
 msgid "The scan reads only publicly visible information. Not a penetration test, and no exploits. The result is a first technical assessment."
 msgstr "Der Scan liest nur öffentlich sichtbare Informationen. Kein Penetrationstest, keine Exploits. Das Ergebnis ist eine technische Ersteinschätzung."
 
-#: includes/admin/views/tabs/integrity.php:199
-#: includes/admin/views/tabs/integrity.php
-msgid "The check above inspects files on this server. The security checker inspects TLS, headers, login, and visible gaps from outside, publicly reachable pages only, about 20 to 40 seconds."
-msgstr "Der Check oben prüft Dateien auf diesem Server. Der Security-Checker prüft von außen TLS, Header, Login und sichtbare Lücken, nur öffentlich erreichbare Seiten, ca. 20 bis 40 Sekunden."
-
-msgid "Check site"
-msgstr "Seite prüfen"
-
-#: includes/admin/views/tabs/integrity.php:195
-msgid "The check above inspects files on this server. The security checker inspects the site from the outside: TLS, headers, login, and visible gaps."
-msgstr "Der Check oben prüft Dateien auf diesem Server. Der Sicherheits-Checker prüft die Website von außen: TLS, Header, Anmeldung und sichtbare Lücken."
-
 #: includes/admin/views/tabs/integrity.php:194
 msgid "Scan the site from the outside"
 msgstr "Website von außen scannen"
@@ -2014,8 +2002,14 @@ msgstr "Ausgeschaltet - BlockForge-Formulare ohne Symbolwahl."
 msgid "Symbol choice before submitting BlockForge forms."
 msgstr "Symbolwahl vor dem Absenden von BlockForge-Formularen."
 
-msgid "Check from outside"
-msgstr "Von außen prüfen"
-
 msgid "Event"
 msgstr "Ereignis"
+
+msgid "Von außen prüfen"
+msgstr "Von außen prüfen"
+
+msgid "Prüft TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
+msgstr "Prüft TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
+
+msgid "Seite prüfen"
+msgstr "Seite prüfen"

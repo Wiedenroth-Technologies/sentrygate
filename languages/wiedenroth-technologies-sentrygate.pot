@@ -794,18 +794,6 @@ msgstr ""
 msgid "Scan the site from the outside"
 msgstr ""
 
-#: includes/admin/views/tabs/integrity.php:195
-msgid "The check above inspects files on this server. The security checker inspects the site from the outside: TLS, headers, login, and visible gaps."
-msgstr ""
-
-#: includes/admin/views/tabs/integrity.php:199
-#: includes/admin/views/tabs/integrity.php
-msgid "The check above inspects files on this server. The security checker inspects TLS, headers, login, and visible gaps from outside, publicly reachable pages only, about 20 to 40 seconds."
-msgstr ""
-
-msgid "Check site"
-msgstr ""
-
 #: includes/admin/views/tabs/integrity.php:204
 msgid "The scan reads only publicly visible information. Not a penetration test, and no exploits. The result is a first technical assessment."
 msgstr ""
@@ -2014,8 +2002,14 @@ msgstr ""
 msgid "App or email, set up under Users → Two-factor."
 msgstr ""
 
-msgid "Check from outside"
+msgid "Event"
 msgstr ""
 
-msgid "Event"
+msgid "Von außen prüfen"
+msgstr ""
+
+msgid "Prüft TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
+msgstr ""
+
+msgid "Seite prüfen"
 msgstr ""

@@ -183,10 +183,10 @@ $promo_href = add_query_arg(
 	'https://wiedenroth.tech/tools/sicherheits-checker'
 );
 $ui->promo(
-	__( 'The check above inspects files on this server. The security checker inspects TLS, headers, login, and visible gaps from outside, publicly reachable pages only, about 20 to 40 seconds.', 'wiedenroth-technologies-sentrygate' ),
+	__( 'Prüft TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden.', 'wiedenroth-technologies-sentrygate' ),
 	$promo_href,
-	__( 'Check site', 'wiedenroth-technologies-sentrygate' ),
+	__( 'Seite prüfen', 'wiedenroth-technologies-sentrygate' ),
 	array(),
-	__( 'Check from outside', 'wiedenroth-technologies-sentrygate' )
+	__( 'Von außen prüfen', 'wiedenroth-technologies-sentrygate' )
 );
 ?>

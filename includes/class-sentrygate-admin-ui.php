@@ -588,6 +588,42 @@ class SentryGate_Admin_Ui {
 	}
 
 	/**
+	 * Suchfeld für wt-toolbar (Lupe, Placeholder, Label nur für Screenreader).
+	 *
+	 * @param string $name        Input name.
+	 * @param string $value       Current value.
+	 * @param string $placeholder Placeholder text.
+	 * @param string $label       Accessible label (visually hidden).
+	 * @param string $id          Optional input id.
+	 */
+	public function search_field( string $name, string $value = '', string $placeholder = '', string $label = '', string $id = '' ): void {
+		if ( '' === $id ) {
+			$id = $this->slug . '-search-' . sanitize_key( $name );
+		}
+		if ( '' === $label ) {
+			$label = __( 'Suche', 'wiedenroth-technologies-sentrygate' );
+		}
+		if ( '' === $placeholder ) {
+			$placeholder = __( 'Suchen…', 'wiedenroth-technologies-sentrygate' );
+		}
+
+		echo '<div class="' . esc_attr( $this->cls( 'search' ) ) . '">';
+		echo '<label class="' . esc_attr( $this->cls( 'sr-only' ) ) . '" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
+		echo '<span class="' . esc_attr( $this->cls( 'search__icon' ) ) . '" aria-hidden="true">';
+		echo '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="4.25" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+		echo '</span>';
+		printf(
+			'<input type="search" class="%1$s" name="%2$s" id="%3$s" value="%4$s" placeholder="%5$s" />',
+			esc_attr( $this->cls( 'search__input' ) ),
+			esc_attr( $name ),
+			esc_attr( $id ),
+			esc_attr( $value ),
+			esc_attr( $placeholder )
+		);
+		echo '</div>';
+	}
+
+	/**
 	 * Table pagination bar with range summary and page controls.
 	 *
 	 * @param int                  $current     Current page (1-based).
@@ -768,9 +804,9 @@ class SentryGate_Admin_Ui {
 				}
 				$action_label = (string) $action['label'];
 				$href         = isset( $action['href'] ) ? (string) $action['href'] : '';
-				$variant      = isset( $action['variant'] ) ? (string) $action['variant'] : 'secondary';
 				$attrs        = isset( $action['attrs'] ) && is_array( $action['attrs'] ) ? $action['attrs'] : array();
-				$this->action_control( $action_label, $variant, $href, $attrs );
+				// Promo-Aktionen immer secondary (orange), Reihenfolge Icon → main → actions.
+				$this->action_control( $action_label, 'secondary', $href, $attrs );
 			}
 			echo '</div>';
 		}
