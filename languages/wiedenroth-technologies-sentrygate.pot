@@ -1353,7 +1353,7 @@ msgid "Resend code"
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:261
-msgid "WordPress notices"
+msgid "WordPress messages"
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:329
@@ -1361,13 +1361,13 @@ msgid "Class name copied."
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:330
-msgid "1 notice"
+msgid "1 message"
 msgstr ""
 
 #. translators: %d: number of admin notices
 #: includes/class-sentrygate-admin-ui.php:332
 #, php-format
-msgid "%d notices"
+msgid "%d messages"
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:381
@@ -1377,7 +1377,7 @@ msgstr ""
 #. translators: 1: first item on page, 2: last item on page, 3: total items
 #: includes/class-sentrygate-admin-ui.php:529
 #, php-format
-msgid "%1$s–%2$s of %3$s entries"
+msgid "%1$s–%2$s of %3$s items"
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:535
@@ -1405,7 +1405,7 @@ msgid "Legal"
 msgstr ""
 
 #: includes/class-sentrygate-admin-ui.php:614
-msgid "A product of"
+msgid "A product by"
 msgstr ""
 
 #: includes/class-sentrygate-modules.php:43
@@ -2012,4 +2012,36 @@ msgid "Externer Scanner"
 msgstr ""
 
 msgid "Zusätzlich zu den Prüfungen im Plugin: Prüft deine Seite von außen auf TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Save"
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Saving…"
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Saved"
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Could not save."
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "No form found."
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Search"
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Search…"
+msgstr ""
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Review page"
 msgstr ""

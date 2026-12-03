@@ -474,7 +474,7 @@ msgid "A previously stored Site Health probe was missing or invalid. An object-c
 msgstr "Ein zuvor gespeicherter Site-Health-Probe fehlte oder war ungültig. Ein Object-Cache-Drop-in oder aggressives Cache-Plugin verwirft möglicherweise kurzlebige Werte. SentryGate-Login-Challenges hängen nicht mehr von Transients ab."
 
 #: includes/class-sentrygate-admin-ui.php:614
-msgid "A product of"
+msgid "A product by"
 msgstr "Ein Produkt von"
 
 #: includes/class-sentrygate-admin-ui.php:595
@@ -504,7 +504,7 @@ msgstr "Seiten"
 #. translators: 1: first item on page, 2: last item on page, 3: total items
 #: includes/class-sentrygate-admin-ui.php:529
 #, php-format
-msgid "%1$s–%2$s of %3$s entries"
+msgid "%1$s–%2$s of %3$s items"
 msgstr "%1$s-%2$s von %3$s Einträgen"
 
 #: includes/class-sentrygate-admin-ui.php:381
@@ -514,11 +514,11 @@ msgstr "Tipp:"
 #. translators: %d: number of admin notices
 #: includes/class-sentrygate-admin-ui.php:332
 #, php-format
-msgid "%d notices"
+msgid "%d messages"
 msgstr "%d Nachrichten"
 
 #: includes/class-sentrygate-admin-ui.php:330
-msgid "1 notice"
+msgid "1 message"
 msgstr "1 Nachricht"
 
 #: includes/class-sentrygate-admin-ui.php:329
@@ -526,7 +526,7 @@ msgid "Class name copied."
 msgstr "Klassenname kopiert."
 
 #: includes/class-sentrygate-admin-ui.php:261
-msgid "WordPress notices"
+msgid "WordPress messages"
 msgstr "WordPress-Nachrichten"
 
 #: includes/admin/views/tfa-setup.php:213
@@ -2013,3 +2013,35 @@ msgstr "Externer Scanner"
 
 msgid "Zusätzlich zu den Prüfungen im Plugin: Prüft deine Seite von außen auf TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
 msgstr "Zusätzlich zu den Prüfungen im Plugin: Prüft Ihre Seite von außen auf TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Save"
+msgstr "Speichern"
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Saving…"
+msgstr "Wird gespeichert …"
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Could not save."
+msgstr "Fehler beim Speichern."
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "No form found."
+msgstr "Kein Formular gefunden."
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Search"
+msgstr "Suche"
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Search…"
+msgstr "Suchen…"
+
+#: includes/class-sentrygate-admin-ui.php
+msgid "Review page"
+msgstr "Seite prüfen"

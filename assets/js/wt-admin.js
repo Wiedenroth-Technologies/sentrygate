@@ -96,8 +96,8 @@
 			toggle.hidden = false;
 			if (label) {
 				label.textContent = count === 1
-					? (i18n.noticeOne || '1 Nachricht')
-					: (i18n.noticeMany || '%d Nachrichten').replace('%d', String(count));
+					? (i18n.noticeOne || '1 message')
+					: (i18n.noticeMany || '%d messages').replace('%d', String(count));
 			}
 		}
 
@@ -293,12 +293,12 @@
 
 			var list = forms();
 			if (!list.length) {
-				setStatus(i18n.saveNoForm || 'Kein Formular gefunden.', 'error');
+				setStatus(i18n.saveNoForm || 'No form found.', 'error');
 				return;
 			}
 
 			setBusy(true);
-			setStatus(i18n.saving || 'Wird gespeichert …', '');
+			setStatus(i18n.saving || 'Saving…', '');
 
 			var chain = Promise.resolve();
 			var failed = null;
@@ -319,15 +319,15 @@
 			chain.then(function () {
 				setBusy(false);
 				if (failed) {
-					setStatus(i18n.saveError || 'Fehler beim Speichern.', 'error');
+					setStatus(i18n.saveError || 'Could not save.', 'error');
 					return;
 				}
 
 				dirty = false;
 				captureBaselines();
 				syncEnabled();
-				labelEl.textContent = i18n.saved || 'Gespeichert';
-				setStatus(i18n.saved || 'Gespeichert', 'ok');
+				labelEl.textContent = i18n.saved || 'Saved';
+				setStatus(i18n.saved || 'Saved', 'ok');
 
 				window.setTimeout(function () {
 					if (!dirty) {
@@ -343,7 +343,7 @@
 				}
 			}).catch(function () {
 				setBusy(false);
-				setStatus(i18n.saveError || 'Fehler beim Speichern.', 'error');
+				setStatus(i18n.saveError || 'Could not save.', 'error');
 				// Fallback: klassischer Submit des ersten Formulars.
 				if (list[0] && typeof list[0].submit === 'function') {
 					list[0].submit();

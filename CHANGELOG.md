@@ -4,6 +4,7 @@ All notable changes to SentryGate are documented in this file.
 
 ## Unreleased
 
+* Admin-Kit 1.2.2: englische Chrome-Quellstrings; deutsche Übersetzungen (de_DE / de_DE_formal) für Save/Search/Tip/Pagination/Footer ergänzt; `empty_state` ohne Default-Icon-Kachel.
 * WordPress-Check: AJAX-Ergebnis nutzt denselben CSS-Klassen-Prefix wie die Admin-UI (`{slug}-wt-*`), damit Banner, Kacheln und Chips nach „Jetzt prüfen“ korrekt gestylt sind.
 * Admin-UI an das gemeinsame Wiedenroth Admin-Kit 1.1.0 angeglichen (Flush-Tabellen mit `table__primary`/`desc`/`badge`, Speichern-Leiste mit AJAX, Kit-Notices mit Aktionen, Kit-Promo für Scanner, keine Card-Trennlinien, kein Dashboard-Widget).
 
