@@ -79,7 +79,7 @@ $entries = SentryGate_Options::module_enabled( 'audit_log' ) ? SentryGate_Audit_
 <?php if ( ! SentryGate_Options::module_enabled( 'audit_log' ) ) : ?>
 	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
 		<div class="<?php echo esc_attr( $ui->cls( 'empty' ) ); ?>">
-			<div class="<?php echo esc_attr( $ui->cls( 'empty__icon' ) ); ?>" aria-hidden="true">◇</div>
+			<?php SentryGate_Admin::empty_icon( $ui, 'list' ); ?>
 			<h2 class="<?php echo esc_attr( $ui->cls( 'empty__title' ) ); ?>"><?php esc_html_e( 'Module is off', 'wiedenroth-technologies-sentrygate' ); ?></h2>
 			<p class="<?php echo esc_attr( $ui->cls( 'empty__text' ) ); ?>">
 				<?php esc_html_e( 'Turn it on under "Modules on/off" so events are recorded.', 'wiedenroth-technologies-sentrygate' ); ?>
@@ -90,7 +90,7 @@ $entries = SentryGate_Options::module_enabled( 'audit_log' ) ? SentryGate_Audit_
 <?php elseif ( empty( $entries ) ) : ?>
 	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
 		<div class="<?php echo esc_attr( $ui->cls( 'empty' ) ); ?>">
-			<div class="<?php echo esc_attr( $ui->cls( 'empty__icon' ) ); ?>" aria-hidden="true">◇</div>
+			<?php SentryGate_Admin::empty_icon( $ui, 'search-doc' ); ?>
 			<h2 class="<?php echo esc_attr( $ui->cls( 'empty__title' ) ); ?>"><?php esc_html_e( 'No entries yet', 'wiedenroth-technologies-sentrygate' ); ?></h2>
 			<p class="<?php echo esc_attr( $ui->cls( 'empty__text' ) ); ?>">
 				<?php esc_html_e( 'Either it was quiet, or the module was only just turned on.', 'wiedenroth-technologies-sentrygate' ); ?>

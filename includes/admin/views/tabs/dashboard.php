@@ -118,9 +118,9 @@ if ( SentryGate_Modules::is_effectively_enabled( 'form_challenge' ) ) {
 			<tbody>
 				<?php foreach ( $statuses as $row ) : ?>
 					<tr>
-						<td><?php SentryGate_Admin::status_badge( $ui, $row['status'] ); ?></td>
-						<td><strong><?php echo esc_html( $row['label'] ); ?></strong></td>
-						<td><?php echo esc_html( $row['message'] ); ?></td>
+						<td class="<?php echo esc_attr( $ui->cls( 'table__status' ) ); ?>"><?php SentryGate_Admin::status_badge( $ui, $row['status'] ); ?></td>
+						<td><span class="<?php echo esc_attr( $ui->cls( 'table__name' ) ); ?>"><?php echo esc_html( $row['label'] ); ?></span></td>
+						<td><span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( $row['message'] ); ?></span></td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>

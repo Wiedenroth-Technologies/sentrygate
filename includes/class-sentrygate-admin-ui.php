@@ -584,26 +584,32 @@ class SentryGate_Admin_Ui {
 
 
 	/**
-	 * Ruhiger Tool-Hinweis (z. B. Scanner auf wiedenroth.tech). Ersetzt auffällige CTA-Banner.
+	 * Kompakter Tool-Hinweis (z. B. Scanner auf wiedenroth.tech).
+	 * Eine Zeile: Icon, Text (max. zwei Zeilen), kleiner Button. Ohne linken Farbbalken.
 	 *
-	 * @param string $message Hinweistext.
-	 * @param string $url     Link-Ziel.
-	 * @param string $label   Link-Beschriftung.
+	 * @param string $message   Hinweistext (übersetzbar über den Aufrufer).
+	 * @param string $url       Link-Ziel.
+	 * @param string $label     Button-Beschriftung.
+	 * @param string $icon_html Optionales Inline-SVG für promo__icon (vertrauenswürdig vom Aufrufer).
 	 */
-	public function promo( string $message, string $url, string $label = '' ): void {
+	public function promo( string $message, string $url, string $label = '', string $icon_html = '' ): void {
 		echo '<aside class="' . esc_attr( $this->cls( 'promo' ) ) . '">';
-		echo '<p class="' . esc_attr( $this->cls( 'promo__text' ) ) . '">';
-		echo esc_html( $message );
+		if ( '' !== $icon_html ) {
+			echo '<span class="' . esc_attr( $this->cls( 'promo__icon' ) ) . '" aria-hidden="true">' . $icon_html . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted inline SVG from caller.
+		}
+		echo '<div class="' . esc_attr( $this->cls( 'promo__body' ) ) . '">';
+		echo '<p class="' . esc_attr( $this->cls( 'promo__text' ) ) . '">' . esc_html( $message ) . '</p>';
+		echo '</div>';
 		if ( '' !== $url ) {
 			$label = '' !== $label ? $label : $url;
-			echo ' ';
 			printf(
-				'<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+				'<a class="%1$s" href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a>',
+				esc_attr( $this->cls( 'btn', 'secondary' ) . ' ' . $this->cls( 'promo__action' ) ),
 				esc_url( $url ),
 				esc_html( $label )
 			);
 		}
-		echo '</p></aside>';
+		echo '</aside>';
 	}
 
 	/**

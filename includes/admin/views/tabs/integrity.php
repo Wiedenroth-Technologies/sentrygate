@@ -25,7 +25,7 @@ if ( ! function_exists( 'sentrygate_render_integrity_result' ) ) {
 		if ( null === $last ) {
 			echo '<div class="' . esc_attr( $ui->cls( 'card' ) ) . '">';
 			echo '<div class="' . esc_attr( $ui->cls( 'empty' ) ) . '">';
-			echo '<div class="' . esc_attr( $ui->cls( 'empty__icon' ) ) . '" aria-hidden="true">◇</div>';
+			SentryGate_Admin::empty_icon( $ui, 'shield-check' );
 			echo '<h2 class="' . esc_attr( $ui->cls( 'empty__title' ) ) . '">' . esc_html__( 'No check yet', 'wiedenroth-technologies-sentrygate' ) . '</h2>';
 			echo '<p class="' . esc_attr( $ui->cls( 'empty__text' ) ) . '">';
 			echo esc_html__( 'Run the check to compare the WordPress core files with the official list from wordpress.org.', 'wiedenroth-technologies-sentrygate' );
@@ -182,8 +182,9 @@ $promo_href = add_query_arg(
 	'https://wiedenroth.tech/tools/sicherheits-checker'
 );
 $ui->promo(
-	__( 'Scan the site from the outside: The check above inspects files on this server. The security checker inspects TLS, headers, login, and visible gaps. Publicly reachable pages only, about 20–40 seconds. Not a penetration test.', 'wiedenroth-technologies-sentrygate' ),
+	__( 'Check from outside: The check above inspects files on this server. The security checker inspects TLS, headers, login, and visible gaps from outside, publicly reachable pages only, about 20 to 40 seconds, not a penetration test.', 'wiedenroth-technologies-sentrygate' ),
 	$promo_href,
-	__( 'Check site', 'wiedenroth-technologies-sentrygate' )
+	__( 'Check site', 'wiedenroth-technologies-sentrygate' ),
+	SentryGate_Admin::stat_svg( 'radar' )
 );
 ?>
