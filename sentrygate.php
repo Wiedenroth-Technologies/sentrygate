@@ -3,7 +3,7 @@
  * Plugin Name:       SentryGate – Security Firewall, Login Protection and Two-Factor Authentication (2FA)
  * Plugin URI:        https://wiedenroth.tech/software/sentrygate
  * Description:       Lock down your WordPress login: symbol challenge, hidden login URL, two-factor authentication and an audit log. Runs on your own server.
- * Version:           1.1.1
+ * Version:           1.2.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Wiedenroth Technologies GmbH
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SENTRYGATE_VERSION', '1.1.1' );
+define( 'SENTRYGATE_VERSION', '1.2.0' );
 define( 'SENTRYGATE_PLUGIN_FILE', __FILE__ );
 define( 'SENTRYGATE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SENTRYGATE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

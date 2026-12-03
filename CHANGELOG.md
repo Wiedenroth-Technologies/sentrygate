@@ -2,7 +2,11 @@
 
 All notable changes to SentryGate are documented in this file.
 
-## Unreleased
+## 1.2.0 - UNRELEASED (Datum beim Release setzen)
+
+Neues Admin-Design (Wiedenroth Admin-Kit 1.2.2) ohne Änderung an Struktur, Reihenfolge oder Einstellungen. Untermenüs der WordPress-Seitenleiste folgen dem geöffneten Tab. Deutsche Übersetzungen für die neue Oberfläche. Readme mit Screenshots-Abschnitt und Hinweis auf BlockForge.
+
+(Details der Änderungen siehe unten.)
 
 * Admin-Kit 1.2.2: englische Chrome-Quellstrings; deutsche Übersetzungen (de_DE / de_DE_formal) für Save/Search/Tip/Pagination/Footer ergänzt; `empty_state` ohne Default-Icon-Kachel.
 * WordPress-Check: AJAX-Ergebnis nutzt denselben CSS-Klassen-Prefix wie die Admin-UI (`{slug}-wt-*`), damit Banner, Kacheln und Chips nach „Jetzt prüfen“ korrekt gestylt sind.
