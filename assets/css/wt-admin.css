@@ -877,7 +877,6 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 	overflow-y: hidden;
 	margin: 0;
 	padding: 0;
-	scrollbar-gutter: stable both-edges;
 }
 
 .__SLUG__-wt-card--flush > .__SLUG__-wt-table-wrap {
@@ -942,12 +941,15 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 
 .__SLUG__-wt-table .__SLUG__-wt-table__desc {
 	display: block;
-	margin: 2px 0 0;
-	max-width: 36rem;
+	margin: 0;
 	color: var(--wt-muted);
 	font-size: 12px;
 	font-weight: 400;
 	line-height: 1.35;
+}
+
+.__SLUG__-wt-table .__SLUG__-wt-table__primary + .__SLUG__-wt-table__desc {
+	margin-top: 2px;
 }
 
 .__SLUG__-wt-table .__SLUG__-wt-table__num,
