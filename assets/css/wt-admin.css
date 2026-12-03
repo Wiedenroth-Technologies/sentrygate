@@ -862,7 +862,7 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 
 .__SLUG__-wt-table th,
 .__SLUG__-wt-table td {
-	padding: 10px 14px;
+	padding: 14px 20px;
 	text-align: left;
 	vertical-align: middle;
 	border-bottom: 1px solid var(--wt-border);
@@ -879,23 +879,32 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 }
 
 .__SLUG__-wt-table__name {
+	display: inline-block;
 	color: var(--wt-text);
 	font-size: 13px;
 	font-weight: 600;
 	line-height: 1.35;
+	vertical-align: middle;
 }
 
 .__SLUG__-wt-table__desc {
+	display: inline-block;
 	max-width: 36rem;
 	color: var(--wt-muted);
 	font-size: 13px;
 	font-weight: 400;
 	line-height: 1.35;
+	vertical-align: middle;
 }
 
 .__SLUG__-wt-table__status {
 	width: 1%;
 	white-space: nowrap;
+	vertical-align: middle;
+}
+
+.__SLUG__-wt-table__status .__SLUG__-wt-badge {
+	vertical-align: middle;
 }
 
 .__SLUG__-wt-table tbody th {
@@ -914,7 +923,7 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 .__SLUG__-wt-table tbody tr:hover > th,
 .__SLUG__-wt-table tbody tr:hover > td,
 .__SLUG__-wt-table tbody tr:hover td {
-	background: transparent;
+	background: #fafbfc;
 }
 
 .__SLUG__-wt-pagination {
@@ -1026,9 +1035,7 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	box-sizing: border-box;
 	padding: 3px 9px;
-	border: 0;
 	border-radius: 999px;
 	font-size: 12px;
 	font-weight: 600;
@@ -1040,7 +1047,6 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 	height: 7px;
 	border-radius: 50%;
 	background: currentColor;
-	flex: 0 0 auto;
 }
 
 .__SLUG__-wt-badge--ok {
