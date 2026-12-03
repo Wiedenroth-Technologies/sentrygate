@@ -2005,11 +2005,11 @@ msgstr "Symbolwahl vor dem Absenden von BlockForge-Formularen."
 msgid "Event"
 msgstr "Ereignis"
 
-msgid "Von außen prüfen"
-msgstr "Von außen prüfen"
-
-msgid "Prüft TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
-msgstr "Prüft TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
-
 msgid "Seite prüfen"
 msgstr "Seite prüfen"
+
+msgid "Externer Scanner"
+msgstr "Externer Scanner"
+
+msgid "Zusätzlich zu den Prüfungen im Plugin: Prüft deine Seite von außen auf TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
+msgstr "Zusätzlich zu den Prüfungen im Plugin: Prüft Ihre Seite von außen auf TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."

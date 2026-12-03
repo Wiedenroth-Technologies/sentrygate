@@ -2005,11 +2005,11 @@ msgstr ""
 msgid "Event"
 msgstr ""
 
-msgid "Von außen prüfen"
-msgstr ""
-
-msgid "Prüft TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
-msgstr ""
-
 msgid "Seite prüfen"
+msgstr ""
+
+msgid "Externer Scanner"
+msgstr ""
+
+msgid "Zusätzlich zu den Prüfungen im Plugin: Prüft deine Seite von außen auf TLS, Header, Login und sichtbare Lücken. Dauert etwa 20 bis 40 Sekunden."
 msgstr ""
