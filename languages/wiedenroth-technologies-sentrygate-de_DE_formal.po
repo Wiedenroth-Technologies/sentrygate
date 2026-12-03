@@ -1278,10 +1278,6 @@ msgstr "Fehleranzeige auf der Live-Website"
 msgid "Not included in this version: automatic updates, malware scanning, and Multisite management."
 msgstr "Nicht enthalten in dieser Version: automatische Updates, Malware-Scan und Multisite-Verwaltung."
 
-#: includes/admin/views/tabs/dashboard.php:132
-msgid "Next steps"
-msgstr "Als Nächstes"
-
 #: includes/admin/views/tabs/dashboard.php:115
 msgid "Summary"
 msgstr "Kurz erklärt"
@@ -1317,14 +1313,6 @@ msgstr "Schutzbereiche"
 #: includes/admin/views/tabs/dashboard.php:77
 msgid "Green = protection active. Yellow = please check. Red = off or critical."
 msgstr "Grün = Schutz aktiv. Gelb = bitte prüfen. Rot = ausgeschaltet oder kritisch."
-
-#: includes/admin/views/tabs/dashboard.php:52
-msgid "XML-RPC, username guessing, file editor."
-msgstr "XML-RPC, Benutzer-Erraten, Datei-Editor."
-
-#: includes/admin/views/tabs/dashboard.php:44
-msgid "Enable or pause the protection building blocks."
-msgstr "Schutz-Bausteine einschalten oder pausieren."
 
 #: includes/admin/views/tabs/forms.php:35
 #: includes/admin/views/tabs/modules.php:58
@@ -1838,14 +1826,6 @@ msgstr "Einrichtung erneut starten"
 msgid "Section unavailable"
 msgstr "Bereich nicht verfügbar"
 
-#: includes/admin/views/tabs/dashboard.php:60
-msgid "Symbol choice at login, session cookie, rate limit."
-msgstr "Symbolwahl beim Login, Sitzungs-Cookie, Ratenlimit."
-
-#: includes/admin/views/tabs/dashboard.php:68
-msgid "Symbol choice in BlockForge forms."
-msgstr "Symbolwahl in BlockForge-Formularen."
-
 #: includes/admin/views/tabs/dashboard.php:78
 msgid "First, turn on the recommended modules under \"Modules on/off\" – then fine-tune each section as needed. Navigation only lists modules that are on."
 msgstr "Schalten Sie zuerst die empfohlenen Module unter „Module ein/aus“ ein und passen Sie danach die Bereiche nach Bedarf an. Die Navigation zeigt nur eingeschaltete Module."
@@ -1853,10 +1833,6 @@ msgstr "Schalten Sie zuerst die empfohlenen Module unter „Module ein/aus“ ei
 #: includes/admin/views/tabs/dashboard.php:108
 msgid "All available protection sections at a glance."
 msgstr "Alle verfügbaren Schutzbereiche auf einen Blick."
-
-#: includes/admin/views/tabs/dashboard.php:132
-msgid "Jump to the most important settings."
-msgstr "Zu den wichtigsten Einstellungen springen."
 
 #: includes/admin/views/tabs/forms.php:24
 msgid "The same symbol choice as at login, right in the BlockForge form before submitting. No cookie; each submission needs a fresh check."

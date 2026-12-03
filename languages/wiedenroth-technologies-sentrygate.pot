@@ -404,10 +404,6 @@ msgstr ""
 msgid "Modules on/off"
 msgstr ""
 
-#: includes/admin/views/tabs/dashboard.php:44
-msgid "Enable or pause the protection building blocks."
-msgstr ""
-
 #: includes/admin/views/tabs/dashboard.php:51
 #: includes/class-sentrygate-modules.php:42
 #: includes/class-sentrygate-modules.php:241
@@ -417,17 +413,9 @@ msgstr ""
 msgid "Basic protection"
 msgstr ""
 
-#: includes/admin/views/tabs/dashboard.php:52
-msgid "XML-RPC, username guessing, file editor."
-msgstr ""
-
 #: includes/admin/views/tabs/dashboard.php:59
 #: includes/class-sentrygate-modules.php:244
 msgid "Bot protection"
-msgstr ""
-
-#: includes/admin/views/tabs/dashboard.php:60
-msgid "Symbol choice at login, session cookie, rate limit."
 msgstr ""
 
 #: includes/admin/views/tabs/dashboard.php:67
@@ -437,10 +425,6 @@ msgstr ""
 #: includes/modules/class-sentrygate-form-challenge.php:227
 #: includes/modules/class-sentrygate-form-challenge.php:234
 msgid "Form protection"
-msgstr ""
-
-#: includes/admin/views/tabs/dashboard.php:68
-msgid "Symbol choice in BlockForge forms."
 msgstr ""
 
 #: includes/admin/views/tabs/dashboard.php:76
@@ -492,14 +476,6 @@ msgstr ""
 
 #: includes/admin/views/tabs/dashboard.php:115
 msgid "Summary"
-msgstr ""
-
-#: includes/admin/views/tabs/dashboard.php:132
-msgid "Next steps"
-msgstr ""
-
-#: includes/admin/views/tabs/dashboard.php:132
-msgid "Jump to the most important settings."
 msgstr ""
 
 #: includes/admin/views/tabs/dashboard.php:144
