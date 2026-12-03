@@ -558,7 +558,15 @@ msgstr ""
 msgid "Overwrites the current SentryGate settings with the selected file."
 msgstr ""
 
+#: includes/admin/views/tabs/export.php:57
+msgid "Choose file"
+msgstr ""
+
 #: includes/admin/views/tabs/export.php:58
+msgid "No file chosen"
+msgstr ""
+
+#: includes/admin/views/tabs/export.php:78
 msgid "Import file"
 msgstr ""
 

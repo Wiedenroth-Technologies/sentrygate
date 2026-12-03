@@ -53,7 +53,27 @@ if ( 'ok' === $sentrygate_import ) {
 			<input type="hidden" name="action" value="sentrygate_import_config" />
 			<?php wp_nonce_field( 'sentrygate_import_config' ); ?>
 			<div class="<?php echo esc_attr( $ui->cls( 'stack' ) ); ?>">
-				<input type="file" name="sentrygate_import" accept="application/json,.json" required />
+				<?php
+				$sentrygate_choose_file = __( 'Choose file', 'wiedenroth-technologies-sentrygate' );
+				$sentrygate_no_file     = __( 'No file chosen', 'wiedenroth-technologies-sentrygate' );
+				?>
+				<div class="<?php echo esc_attr( $ui->cls( 'file-field' ) ); ?>">
+					<div class="<?php echo esc_attr( $ui->cls( 'file-field__picker' ) ); ?>">
+						<input
+							type="file"
+							name="sentrygate_import"
+							id="sentrygate-import-file"
+							class="<?php echo esc_attr( $ui->cls( 'file-field__input' ) ); ?>"
+							accept="application/json,.json"
+							required
+							aria-label="<?php echo esc_attr( $sentrygate_choose_file ); ?>"
+							data-wt-file-input
+							data-wt-file-empty="<?php echo esc_attr( $sentrygate_no_file ); ?>"
+						/>
+						<span class="<?php echo esc_attr( $ui->cls( 'btn', 'secondary' ) ); ?>" aria-hidden="true"><?php echo esc_html( $sentrygate_choose_file ); ?></span>
+					</div>
+					<span class="<?php echo esc_attr( $ui->cls( 'file-field__name' ) ); ?>" data-wt-file-name aria-live="polite"><?php echo esc_html( $sentrygate_no_file ); ?></span>
+				</div>
 				<p class="<?php echo esc_attr( $ui->cls( 'row' ) ); ?>">
 					<?php $ui->button( __( 'Import file', 'wiedenroth-technologies-sentrygate' ), 'primary', 'submit' ); ?>
 				</p>

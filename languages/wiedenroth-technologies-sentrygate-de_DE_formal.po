@@ -1182,9 +1182,17 @@ msgstr "Optional manuell in die .htaccess-Datei im Uploads-Verzeichnis kopieren.
 msgid "Optionally copy this manually into the file %s. Not written automatically."
 msgstr "Optional manuell in die Datei %s kopieren. Nicht automatisch geschrieben."
 
-#: includes/admin/views/tabs/export.php:58
+#: includes/admin/views/tabs/export.php:78
 msgid "Import file"
 msgstr "Datei einspielen"
+
+#: includes/admin/views/tabs/export.php:58
+msgid "No file chosen"
+msgstr "Keine Datei ausgewählt"
+
+#: includes/admin/views/tabs/export.php:57
+msgid "Choose file"
+msgstr "Datei wählen"
 
 #: includes/admin/views/tabs/export.php:51
 msgid "Overwrites the current SentryGate settings with the selected file."

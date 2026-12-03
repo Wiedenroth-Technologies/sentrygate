@@ -4,6 +4,29 @@
 (function () {
 	'use strict';
 
+	/**
+	 * Update the visible filename next to a styled file picker.
+	 */
+	function initFileFields() {
+		document.querySelectorAll('[data-wt-file-input]').forEach(function (input) {
+			var root = input.closest('[class*="-wt-file-field"]') || input.parentElement;
+			if (!root) {
+				return;
+			}
+			var nameEl = root.querySelector('[data-wt-file-name]');
+			if (!nameEl) {
+				return;
+			}
+			var empty = input.getAttribute('data-wt-file-empty') || '';
+			input.addEventListener('change', function () {
+				var file = input.files && input.files[0];
+				nameEl.textContent = file ? file.name : empty;
+			});
+		});
+	}
+
+	initFileFields();
+
 	var btn = document.getElementById('sentrygate-run-checksum');
 	if (!btn || typeof SentryGateAdmin === 'undefined') {
 		return;
