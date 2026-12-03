@@ -824,7 +824,7 @@ msgstr ""
 
 #: includes/admin/views/tabs/integrity.php:199
 #: includes/admin/views/tabs/integrity.php
-msgid "Check from outside: The check above inspects files on this server. The security checker inspects TLS, headers, login, and visible gaps from outside, publicly reachable pages only, about 20 to 40 seconds, not a penetration test."
+msgid "The check above inspects files on this server. The security checker inspects TLS, headers, login, and visible gaps from outside, publicly reachable pages only, about 20 to 40 seconds."
 msgstr ""
 
 msgid "Check site"
@@ -2036,4 +2036,10 @@ msgstr ""
 
 #: includes/modules/class-sentrygate-two-factor.php:1004
 msgid "App or email, set up under Users → Two-factor."
+msgstr ""
+
+msgid "Check from outside"
+msgstr ""
+
+msgid "Event"
 msgstr ""

@@ -158,7 +158,6 @@
 	align-items: flex-start;
 	gap: 16px;
 	padding: 22px 24px;
-	border-bottom: 1px solid var(--wt-border);
 }
 
 .__SLUG__-wt-result__banner--ok {
@@ -619,11 +618,7 @@ button.__SLUG__-wt-tile:focus {
 	color: var(--wt-ok);
 }
 
-.__SLUG__-wt-card .__SLUG__-wt-badge {
-	margin: 0 0 12px;
-}
-
-.__SLUG__-wt-table .__SLUG__-wt-badge {
+.__SLUG__-wt-module-card .__SLUG__-wt-badge {
 	margin: 0;
 }
 

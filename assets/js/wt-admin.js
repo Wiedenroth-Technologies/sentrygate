@@ -1,5 +1,5 @@
 /**
- * Wiedenroth Admin Kit: Copy-Helfer und Notice-Inbox.
+ * Wiedenroth Admin Kit: Copy-Helfer, Notice-Inbox und Speichern-Leiste.
  * Platzhalter: wiedenrothSentrygateAdminUi, wiedenroth-technologies-sentrygate.
  */
 (function () {
@@ -7,6 +7,7 @@
 
 	var cfg = window.wiedenrothSentrygateAdminUi || { slug: 'wiedenroth-technologies-sentrygate', i18n: {} };
 	var ownNotice = cfg.slug + '-wt-notice';
+	var i18n = cfg.i18n || {};
 
 	document.addEventListener('click', function (event) {
 		var target = event.target && event.target.closest ? event.target.closest('[data-wt-copy]') : null;
@@ -95,8 +96,8 @@
 			toggle.hidden = false;
 			if (label) {
 				label.textContent = count === 1
-					? (cfg.i18n.noticeOne || '1 Nachricht')
-					: (cfg.i18n.noticeMany || '%d Nachrichten').replace('%d', String(count));
+					? (i18n.noticeOne || '1 Nachricht')
+					: (i18n.noticeMany || '%d Nachrichten').replace('%d', String(count));
 			}
 		}
 
@@ -145,9 +146,229 @@
 		}
 	}
 
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', bootInbox);
-	} else {
+	/**
+	 * Speichern-Leiste.
+	 *
+	 * Entscheidung bei mehreren Formularen:
+	 * Eine Leiste speichert alle Formulare mit data-wt-save im aktuellen App-Root
+	 * nacheinander (gleiche Reihenfolge wie im DOM). So bleibt genau ein Button
+	 * pro Tab. Formulare ohne data-wt-save bleiben unberührt (z. B. Suche/Filter).
+	 *
+	 * data-wt-reload-on-save="1" am Formular: nach Erfolg gezielt neu laden
+	 * (z. B. Modul-Schalter, die Navigation ändern).
+	 */
+	function bootSaveBar() {
+		var bar = document.querySelector('[data-wt-savebar]');
+		if (!bar || !window.fetch || !window.FormData) {
+			return;
+		}
+
+		var btn = bar.querySelector('[data-wt-savebar-submit]');
+		var statusEl = bar.querySelector('[data-wt-savebar-status]');
+		var labelEl = btn ? btn.querySelector('[data-wt-savebar-label]') : null;
+		if (!btn || !labelEl) {
+			return;
+		}
+
+		var app = bar.closest('[class*="-wt-app"]') || document;
+		var defaultLabel = labelEl.textContent;
+		var dirty = false;
+		var saving = false;
+		var baselines = new Map();
+
+		document.body.classList.add(cfg.slug + '-wt-has-savebar');
+
+		function forms() {
+			return Array.prototype.slice.call(app.querySelectorAll('form[data-wt-save]'));
+		}
+
+		function serializeForm(form) {
+			var data = new FormData(form);
+			var pairs = [];
+			data.forEach(function (value, key) {
+				pairs.push(key + '=' + String(value));
+			});
+			pairs.sort();
+			return pairs.join('&');
+		}
+
+		function captureBaselines() {
+			baselines.clear();
+			forms().forEach(function (form) {
+				baselines.set(form, serializeForm(form));
+			});
+		}
+
+		function anyDirty() {
+			var list = forms();
+			if (!list.length) {
+				return false;
+			}
+			return list.some(function (form) {
+				return baselines.get(form) !== serializeForm(form);
+			});
+		}
+
+		function setStatus(text, tone) {
+			if (!statusEl) {
+				return;
+			}
+			statusEl.textContent = text || '';
+			if (tone) {
+				statusEl.setAttribute('data-tone', tone);
+			} else {
+				statusEl.removeAttribute('data-tone');
+			}
+		}
+
+		function setBusy(isBusy) {
+			saving = isBusy;
+			btn.classList.toggle('is-loading', isBusy);
+			btn.setAttribute('aria-busy', isBusy ? 'true' : 'false');
+			syncEnabled();
+		}
+
+		function syncEnabled() {
+			var enable = dirty && !saving;
+			btn.disabled = !enable;
+		}
+
+		function markDirty() {
+			dirty = anyDirty();
+			syncEnabled();
+			if (dirty) {
+				setStatus('', '');
+				labelEl.textContent = defaultLabel;
+			}
+		}
+
+		function onBeforeUnload(event) {
+			if (!dirty || saving) {
+				return;
+			}
+			event.preventDefault();
+			event.returnValue = '';
+		}
+
+		function responseHasError(html) {
+			if (!html) {
+				return false;
+			}
+			return /class=["'][^"']*\b(notice-error|error)\b/i.test(html) &&
+				!/settings[_-]updated/i.test(html);
+		}
+
+		function shouldReload(formList) {
+			return formList.some(function (form) {
+				return form.getAttribute('data-wt-reload-on-save') === '1';
+			});
+		}
+
+		function submitOne(form) {
+			var action = form.getAttribute('action') || window.location.href;
+			var method = (form.getAttribute('method') || 'post').toUpperCase();
+			var body = new FormData(form);
+
+			return fetch(action, {
+				method: method,
+				body: body,
+				credentials: 'same-origin',
+				redirect: 'follow',
+				headers: {
+					'X-Requested-With': 'XMLHttpRequest',
+					'Accept': 'text/html,application/json'
+				}
+			}).then(function (res) {
+				return res.text().then(function (text) {
+					return { ok: res.ok, status: res.status, text: text };
+				});
+			});
+		}
+
+		function onSave(event) {
+			event.preventDefault();
+			if (saving || !dirty) {
+				return;
+			}
+
+			var list = forms();
+			if (!list.length) {
+				setStatus(i18n.saveNoForm || 'Kein Formular gefunden.', 'error');
+				return;
+			}
+
+			setBusy(true);
+			setStatus(i18n.saving || 'Wird gespeichert …', '');
+
+			var chain = Promise.resolve();
+			var failed = null;
+
+			list.forEach(function (form) {
+				chain = chain.then(function () {
+					if (failed) {
+						return;
+					}
+					return submitOne(form).then(function (result) {
+						if (!result.ok || responseHasError(result.text)) {
+							failed = result;
+						}
+					});
+				});
+			});
+
+			chain.then(function () {
+				setBusy(false);
+				if (failed) {
+					setStatus(i18n.saveError || 'Fehler beim Speichern.', 'error');
+					return;
+				}
+
+				dirty = false;
+				captureBaselines();
+				syncEnabled();
+				labelEl.textContent = i18n.saved || 'Gespeichert';
+				setStatus(i18n.saved || 'Gespeichert', 'ok');
+
+				window.setTimeout(function () {
+					if (!dirty) {
+						labelEl.textContent = defaultLabel;
+						setStatus('', '');
+					}
+				}, 1800);
+
+				if (shouldReload(list)) {
+					window.setTimeout(function () {
+						window.location.reload();
+					}, 400);
+				}
+			}).catch(function () {
+				setBusy(false);
+				setStatus(i18n.saveError || 'Fehler beim Speichern.', 'error');
+				// Fallback: klassischer Submit des ersten Formulars.
+				if (list[0] && typeof list[0].submit === 'function') {
+					list[0].submit();
+				}
+			});
+		}
+
+		captureBaselines();
+		dirty = false;
+		syncEnabled();
+
+		app.addEventListener('input', markDirty, true);
+		app.addEventListener('change', markDirty, true);
+		btn.addEventListener('click', onSave);
+		window.addEventListener('beforeunload', onBeforeUnload);
+	}
+
+	function boot() {
 		bootInbox();
+		bootSaveBar();
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', boot);
+	} else {
+		boot();
 	}
 })();

@@ -25,7 +25,7 @@ $sentrygate_htaccess_hint = '' !== $sentrygate_htaccess_path
 	)
 	: __( 'Optionally copy this manually into the .htaccess file in the uploads directory. Not written automatically.', 'wiedenroth-technologies-sentrygate' );
 ?>
-<form method="post" action="options.php">
+<form method="post" action="options.php" <?php $ui->mark_save_form( 'sentrygate-settings-files' ); ?>>
 	<?php settings_fields( 'sentrygate_settings_group' ); ?>
 
 	<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
@@ -54,8 +54,9 @@ $sentrygate_htaccess_hint = '' !== $sentrygate_htaccess_path
 		?>
 	</div>
 
-	<?php SentryGate_Admin::save_actions( $ui ); ?>
 </form>
+<?php $ui->render_save_bar( 'sentrygate-settings-files', __( 'Save settings', 'wiedenroth-technologies-sentrygate' ) ); ?>
+
 
 <?php if ( ! empty( $options['show_htaccess_snippets'] ) ) : ?>
 	<section class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
@@ -81,17 +82,18 @@ $sentrygate_htaccess_hint = '' !== $sentrygate_htaccess_path
 			<table class="<?php echo esc_attr( $ui->cls( 'table' ) ); ?>">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( 'Path', 'wiedenroth-technologies-sentrygate' ); ?></th>
-						<th><?php esc_html_e( 'Permissions', 'wiedenroth-technologies-sentrygate' ); ?></th>
-						<th><?php esc_html_e( 'Status', 'wiedenroth-technologies-sentrygate' ); ?></th>
-						<th><?php esc_html_e( 'Note', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Path', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Status', 'wiedenroth-technologies-sentrygate' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Permissions', 'wiedenroth-technologies-sentrygate' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php foreach ( $sentrygate_report as $sentrygate_row ) : ?>
 						<tr>
-							<td><code><?php echo esc_html( $sentrygate_row['path'] ); ?></code></td>
-							<td><?php echo esc_html( $sentrygate_row['perms'] ); ?></td>
+							<th scope="row">
+								<span class="<?php echo esc_attr( $ui->cls( 'table__primary' ) ); ?>"><?php echo esc_html( $sentrygate_row['path'] ); ?></span>
+								<span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( $sentrygate_row['note'] ); ?></span>
+							</th>
 							<td>
 								<?php
 								if ( $sentrygate_row['ok'] ) {
@@ -101,7 +103,7 @@ $sentrygate_htaccess_hint = '' !== $sentrygate_htaccess_path
 								}
 								?>
 							</td>
-							<td><?php echo esc_html( $sentrygate_row['note'] ); ?></td>
+							<td><span class="<?php echo esc_attr( $ui->cls( 'table__num' ) ); ?>"><?php echo esc_html( $sentrygate_row['perms'] ); ?></span></td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>

@@ -75,7 +75,7 @@ if ( SentryGate_Modules::is_effectively_enabled( 'form_challenge' ) ) {
 	$ui->heading(
 		__( 'Status', 'wiedenroth-technologies-sentrygate' ),
 		__( 'Green = protection active. Yellow = please check. Red = off or critical.', 'wiedenroth-technologies-sentrygate' ),
-		__( 'First, turn on the recommended modules under "Modules on/off" – then fine-tune each section as needed. Navigation only lists modules that are on.', 'wiedenroth-technologies-sentrygate' )
+		__( 'First, turn on the recommended modules under "Modules on/off", then fine-tune each section as needed. Navigation only lists modules that are on.', 'wiedenroth-technologies-sentrygate' )
 	);
 	?>
 
@@ -89,17 +89,30 @@ if ( SentryGate_Modules::is_effectively_enabled( 'form_challenge' ) ) {
 		?>
 	</div>
 
-	<p class="<?php echo esc_attr( $ui->cls( 'actions' ) ); ?>">
+	<div class="<?php echo esc_attr( $ui->cls( 'stack' ) ); ?>">
 		<?php SentryGate_Admin::restart_setup_form( $ui, 'secondary' ); ?>
-	</p>
+	</div>
 </section>
 
 <?php if ( $critical_off ) : ?>
 	<?php
 	$ui->notice(
 		'warning',
-		implode( ' ', array_map( static fn( $row ) => $row['label'] . ' – ' . $row['message'] . '.', $critical_off ) ),
-		__( 'Recommended first steps', 'wiedenroth-technologies-sentrygate' )
+		implode(
+			' ',
+			array_map(
+				static fn( $row ) => $row['label'] . ': ' . $row['message'] . '.',
+				$critical_off
+			)
+		),
+		__( 'Recommended first steps', 'wiedenroth-technologies-sentrygate' ),
+		array(
+			array(
+				'label'   => __( 'Open modules', 'wiedenroth-technologies-sentrygate' ),
+				'href'    => admin_url( 'admin.php?page=' . SENTRYGATE_SLUG . '&tab=modules' ),
+				'variant' => 'secondary',
+			),
+		)
 	);
 	?>
 <?php endif; ?>
@@ -110,17 +123,18 @@ if ( SentryGate_Modules::is_effectively_enabled( 'form_challenge' ) ) {
 		<table class="<?php echo esc_attr( $ui->cls( 'table' ) ); ?>">
 			<thead>
 				<tr>
-					<th scope="col"><?php esc_html_e( 'Status', 'wiedenroth-technologies-sentrygate' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Section', 'wiedenroth-technologies-sentrygate' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Summary', 'wiedenroth-technologies-sentrygate' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Status', 'wiedenroth-technologies-sentrygate' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
 				<?php foreach ( $statuses as $row ) : ?>
 					<tr>
-						<td class="<?php echo esc_attr( $ui->cls( 'table__status' ) ); ?>"><?php SentryGate_Admin::status_badge( $ui, $row['status'] ); ?></td>
-						<td><span class="<?php echo esc_attr( $ui->cls( 'table__name' ) ); ?>"><?php echo esc_html( $row['label'] ); ?></span></td>
-						<td><span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( $row['message'] ); ?></span></td>
+						<th scope="row">
+							<span class="<?php echo esc_attr( $ui->cls( 'table__primary' ) ); ?>"><?php echo esc_html( $row['label'] ); ?></span>
+							<span class="<?php echo esc_attr( $ui->cls( 'table__desc' ) ); ?>"><?php echo esc_html( $row['message'] ); ?></span>
+						</th>
+						<td><?php SentryGate_Admin::status_badge( $ui, $row['status'] ); ?></td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
