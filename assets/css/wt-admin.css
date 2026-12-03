@@ -1,7 +1,7 @@
 /**
  * Wiedenroth Admin Kit (kanonisch).
  * Platzhalter __SLUG__ wird beim Enqueue bzw. per sync.sh ersetzt.
- * Version: siehe KIT_VERSION im Repo-Root.
+ * Version: 1.1.2 (siehe auch KIT_VERSION im Repo-Root).
  */
 
 .__SLUG__-wt-app {
@@ -1883,26 +1883,44 @@ body.__SLUG__-wt-screen.__SLUG__-wt-has-savebar #wpbody-content {
 }
 
 .__SLUG__-wt-savebar__panel {
+	position: relative;
 	pointer-events: auto;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 12px;
+	gap: 0;
 	min-height: 52px;
-	padding: 8px 12px 8px 16px;
+	padding: 8px;
 	background: var(--wt-surface);
 	border: 1px solid var(--wt-border);
 	border-radius: 999px;
 	box-shadow: 0 8px 28px rgba(28, 36, 48, 0.12);
 }
 
-.__SLUG__-wt-savebar__status {
+.__SLUG__-wt-savebar__status:empty {
+	display: none;
+}
+
+.__SLUG__-wt-savebar__status:not(:empty) {
+	position: absolute;
+	z-index: 1;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	transform: translateX(-50%);
 	margin: 0;
-	min-width: 0;
-	max-width: 16rem;
+	padding: 6px 12px;
+	max-width: min(16rem, calc(100vw - 48px));
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	color: var(--wt-muted);
 	font-size: 12px;
 	line-height: 1.35;
+	background: var(--wt-surface);
+	border: 1px solid var(--wt-border);
+	border-radius: 999px;
+	box-shadow: 0 4px 16px rgba(28, 36, 48, 0.08);
+	pointer-events: none;
 }
 
 .__SLUG__-wt-savebar__status[data-tone="ok"] {
@@ -1968,7 +1986,8 @@ body.__SLUG__-wt-screen.__SLUG__-wt-has-savebar #wpbody-content {
 	}
 
 	.__SLUG__-wt-savebar__panel {
-		width: min(100%, 28rem);
+		width: auto;
+		max-width: calc(100% - 8px);
 		border-radius: 14px;
 	}
 
@@ -1986,13 +2005,9 @@ body.__SLUG__-wt-screen.__SLUG__-wt-has-savebar #wpbody-content {
 
 @media screen and (max-width: 600px) {
 	.__SLUG__-wt-savebar__panel {
-		width: 100%;
-		justify-content: space-between;
-	}
-
-	.__SLUG__-wt-savebar__status {
-		max-width: none;
-		flex: 1 1 auto;
+		width: auto;
+		max-width: calc(100% - 8px);
+		justify-content: center;
 	}
 }
 
