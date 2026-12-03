@@ -111,6 +111,29 @@ class SentryGate_Admin {
 	}
 
 	/**
+	 * Highlight the WordPress sidebar item that matches the open tab.
+	 *
+	 * @param string|null $submenu_file Current submenu file.
+	 * @param string      $parent_file  Parent file.
+	 * @return string|null
+	 */
+	public function filter_submenu_file( $submenu_file, string $parent_file ) {
+		if ( SENTRYGATE_SLUG !== $parent_file ) {
+			return $submenu_file;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab  = isset( $_GET['tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['tab'] ) ) : 'dashboard';
+		$tabs = SentryGate_Modules::navigation_tabs();
+
+		if ( 'dashboard' === $tab || ! isset( $tabs[ $tab ] ) ) {
+			return SENTRYGATE_SLUG;
+		}
+
+		return SENTRYGATE_SLUG . '&tab=' . $tab;
+	}
+
+	/**
 	 * Base64 menu icon.
 	 */
 	private function menu_icon(): string {
