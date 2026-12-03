@@ -138,9 +138,10 @@ class SentryGate_Admin {
 			'sentrygate-admin',
 			'SentryGateAdmin',
 			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'sentrygate_admin' ),
-				'i18n'    => array(
+				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+				'nonce'     => wp_create_nonce( 'sentrygate_admin' ),
+				'cssPrefix' => $this->ui->slug() . '-wt',
+				'i18n'      => array(
 					'running'        => __( 'Checking…', 'wiedenroth-technologies-sentrygate' ),
 					'done'           => __( 'Check complete', 'wiedenroth-technologies-sentrygate' ),
 					'error'          => __( 'The check failed.', 'wiedenroth-technologies-sentrygate' ),
