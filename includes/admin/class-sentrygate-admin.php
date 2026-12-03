@@ -48,12 +48,6 @@ class SentryGate_Admin {
 
 		SentryGate_Admin_Ui::register_page_hook( $hook );
 
-		// Replace the auto-generated first submenu (same slug as parent) with a clear Overview label.
-		global $submenu;
-		if ( isset( $submenu[ SENTRYGATE_SLUG ][0][0] ) ) {
-			$submenu[ SENTRYGATE_SLUG ][0][0] = __( 'Overview', 'wiedenroth-technologies-sentrygate' );
-		}
-
 		$tabs = SentryGate_Modules::navigation_tabs();
 		foreach ( $tabs as $slug => $label ) {
 			if ( 'dashboard' === $slug ) {
@@ -69,6 +63,50 @@ class SentryGate_Admin {
 				array( $this, 'render_page' )
 			);
 			SentryGate_Admin_Ui::register_page_hook( $sub_hook );
+		}
+
+		// Rename after all submenu pages exist; do not assume array index 0.
+		$this->rename_overview_submenu();
+	}
+
+	/**
+	 * Late pass: Core may reset the auto submenu title to the parent menu title.
+	 */
+	public function rename_overview_submenu_late(): void {
+		$this->rename_overview_submenu();
+	}
+
+	/**
+	 * Rename the auto-generated parent-slug submenu to the first tab label (Overview).
+	 *
+	 * Finds the entry whose slug (index 2) matches the parent slug, regardless
+	 * of numeric array key order.
+	 */
+	private function rename_overview_submenu(): void {
+		global $submenu;
+
+		if ( ! isset( $submenu[ SENTRYGATE_SLUG ] ) || ! is_array( $submenu[ SENTRYGATE_SLUG ] ) ) {
+			return;
+		}
+
+		$tabs  = SentryGate_Modules::navigation_tabs();
+		$label = (string) reset( $tabs );
+		if ( '' === $label ) {
+			$label = __( 'Overview', 'wiedenroth-technologies-sentrygate' );
+		}
+
+		foreach ( $submenu[ SENTRYGATE_SLUG ] as $key => $item ) {
+			if ( ! is_array( $item ) || ! isset( $item[2] ) ) {
+				continue;
+			}
+
+			if ( SENTRYGATE_SLUG !== (string) $item[2] ) {
+				continue;
+			}
+
+			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Rename auto submenu label only.
+			$submenu[ SENTRYGATE_SLUG ][ $key ][0] = $label;
+			break;
 		}
 	}
 
