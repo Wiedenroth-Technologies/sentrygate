@@ -166,7 +166,7 @@
 		var rows = files.map(function (file) {
 			return '<tr><td><code class="sentrygate-wt-file">' + escapeHtml(file) + '</code></td></tr>';
 		}).join('');
-		return '<div class="sentrygate-wt-card">' +
+		return '<div class="sentrygate-wt-card sentrygate-wt-card--flush">' +
 			'<div class="sentrygate-wt-card__head"><h2 class="sentrygate-wt-card__title">' + escapeHtml(title) + '</h2></div>' +
 			'<div class="sentrygate-wt-table-wrap"><table class="sentrygate-wt-table">' +
 			'<thead><tr><th scope="col">' + escapeHtml(i18n.fileCol || 'File') + '</th></tr></thead>' +

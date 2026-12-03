@@ -116,7 +116,7 @@ if ( ! function_exists( 'sentrygate_render_integrity_result' ) ) {
 	 * @param array<int, mixed> $files Paths.
 	 */
 	function sentrygate_integrity_file_card( SentryGate_Admin_Ui $ui, string $title, array $files ): void {
-		echo '<div class="' . esc_attr( $ui->cls( 'card' ) ) . '">';
+		echo '<div class="' . esc_attr( $ui->cls( 'card', 'flush' ) ) . '">';
 		$ui->heading( $title );
 		echo '<div class="' . esc_attr( $ui->cls( 'table-wrap' ) ) . '">';
 		echo '<table class="' . esc_attr( $ui->cls( 'table' ) ) . '">';

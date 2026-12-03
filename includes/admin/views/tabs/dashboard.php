@@ -104,7 +104,7 @@ if ( SentryGate_Modules::is_effectively_enabled( 'form_challenge' ) ) {
 	?>
 <?php endif; ?>
 
-<div class="<?php echo esc_attr( $ui->cls( 'card' ) ); ?>">
+<div class="<?php echo esc_attr( $ui->cls( 'card', 'flush' ) ); ?>">
 	<?php $ui->heading( __( 'Security status', 'wiedenroth-technologies-sentrygate' ), __( 'All available protection sections at a glance.', 'wiedenroth-technologies-sentrygate' ) ); ?>
 	<div class="<?php echo esc_attr( $ui->cls( 'table-wrap' ) ); ?>">
 		<table class="<?php echo esc_attr( $ui->cls( 'table' ) ); ?>">
