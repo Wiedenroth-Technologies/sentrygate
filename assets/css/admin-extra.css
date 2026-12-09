@@ -685,3 +685,19 @@ button.__SLUG__-wt-tile:focus {
 	flex-wrap: wrap;
 	row-gap: 6px;
 }
+
+/* Kennzahlen-Kacheln wie MemberGate: weiße Kacheln, Symbolfläche 42px (auch Integritäts-Ergebnis) */
+.__SLUG__-wt-stats .__SLUG__-wt-stat__icon {
+	width: 42px;
+	height: 42px;
+}
+
+.__SLUG__-wt-result__body .__SLUG__-wt-stats .__SLUG__-wt-stat,
+.__SLUG__-wt-result__body .__SLUG__-wt-stats .__SLUG__-wt-stat:last-child {
+	background: var(--wt-surface);
+	border-color: var(--wt-border);
+}
+
+.__SLUG__-wt-result__body .__SLUG__-wt-stats .__SLUG__-wt-stat .__SLUG__-wt-stat__value {
+	color: var(--wt-primary);
+}
