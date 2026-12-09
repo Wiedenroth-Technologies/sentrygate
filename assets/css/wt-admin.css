@@ -1,7 +1,7 @@
 /**
  * Wiedenroth Admin Kit (kanonisch).
  * Platzhalter __SLUG__ wird beim Enqueue bzw. per sync.sh ersetzt.
- * Version: 1.2.2 (siehe auch KIT_VERSION im Repo-Root).
+ * Version: 1.3.1 (siehe auch KIT_VERSION im Repo-Root).
  */
 
 .__SLUG__-wt-app {
@@ -75,13 +75,24 @@
 	z-index: 30;
 }
 
-body.__SLUG__-wt-screen #wpbody-content > .notice,
+/*
+ * On this plugin's screens only: tuck non-critical third-party notices into the inbox.
+ * Never hide core update nags or error notices (WP.org guideline 11).
+ */
+body.__SLUG__-wt-screen #wpbody-content > .notice:not(.update-nag):not(.notice-error):not(.error),
 body.__SLUG__-wt-screen #wpbody-content > .updated,
-body.__SLUG__-wt-screen #wpbody-content > .error,
-.__SLUG__-wt-app > .notice,
-.__SLUG__-wt-app > .updated,
-.__SLUG__-wt-app > .error {
+.__SLUG__-wt-app > .notice:not(.update-nag):not(.notice-error):not(.error),
+.__SLUG__-wt-app > .updated {
 	display: none !important;
+}
+
+body.__SLUG__-wt-screen #wpbody-content > .update-nag,
+body.__SLUG__-wt-screen #wpbody-content > .notice-error,
+body.__SLUG__-wt-screen #wpbody-content > .error,
+.__SLUG__-wt-app > .update-nag,
+.__SLUG__-wt-app > .notice-error,
+.__SLUG__-wt-app > .error {
+	display: block !important;
 }
 
 .__SLUG__-wt-app > .wp-header-end {
@@ -103,12 +114,12 @@ body.__SLUG__-wt-screen #wpbody-content > .error,
 	background: rgba(28, 36, 48, 0.22);
 }
 
-body.folded .__SLUG__-wt-inbox__backdrop {
+body.__SLUG__-wt-screen.folded .__SLUG__-wt-inbox__backdrop {
 	left: 36px;
 }
 
 @media screen and (max-width: 960px) {
-	body.auto-fold .__SLUG__-wt-inbox__backdrop {
+	body.__SLUG__-wt-screen.auto-fold .__SLUG__-wt-inbox__backdrop {
 		left: 36px;
 	}
 }
@@ -324,12 +335,6 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 	color: var(--wt-muted);
 }
 
-.__SLUG__-wt-card .__SLUG__-wt-stats {
-	border: 0;
-	background: transparent;
-	padding: 0;
-}
-
 .__SLUG__-wt-card__tip {
 	margin-top: 8px;
 }
@@ -361,36 +366,100 @@ body.folded .__SLUG__-wt-inbox__backdrop {
 }
 
 
+/* Kennzahlen-Kacheln: einzelne weiße Karten (MemberGate/NewsletterForge-Vorbild).
+   Spaltenzahl ist Plugin-Sache; 3 Spalten nur als überschreibbarer Default. */
 .__SLUG__-wt-stats {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	padding: 4px 0;
+	gap: 14px;
+	padding: 0;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+}
+
+.__SLUG__-wt-stat,
+.__SLUG__-wt-stat:last-child {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 14px;
+	margin: 0;
+	padding: 14px 16px;
 	background: var(--wt-surface);
 	border: 1px solid var(--wt-border);
-	border-radius: var(--wt-radius);
+	border-radius: 16px;
 }
 
-.__SLUG__-wt-stat {
-	padding: 16px 20px;
-	border-right: 1px solid var(--wt-border);
-}
-
-.__SLUG__-wt-stat:last-child {
-	border-right: 0;
-}
-
-.__SLUG__-wt-stat__value {
-	margin: 0 0 2px;
+.__SLUG__-wt-stat__icon {
+	display: grid;
+	place-items: center;
+	width: 42px;
+	height: 42px;
+	flex: 0 0 auto;
+	border-radius: 10px;
+	background: var(--wt-primary-soft);
 	color: var(--wt-primary);
-	font-size: 24px;
-	font-weight: 650;
-	line-height: 1.1;
+}
+
+.__SLUG__-wt-stat--ok .__SLUG__-wt-stat__icon {
+	background: var(--wt-ok-soft);
+	color: var(--wt-ok);
+}
+
+.__SLUG__-wt-stat--warn .__SLUG__-wt-stat__icon {
+	background: var(--wt-warn-soft);
+	color: var(--wt-warn);
+}
+
+.__SLUG__-wt-stat--off .__SLUG__-wt-stat__icon {
+	background: var(--wt-danger-soft);
+	color: var(--wt-danger);
+}
+
+.__SLUG__-wt-stat--accent .__SLUG__-wt-stat__icon {
+	background: var(--wt-secondary-soft);
+	color: var(--wt-secondary-hover);
+}
+
+.__SLUG__-wt-stat__icon svg {
+	display: block;
+	width: 18px;
+	height: 18px;
+}
+
+.__SLUG__-wt-stat__body {
+	min-width: 0;
+	flex: 1 1 auto;
 }
 
 .__SLUG__-wt-stat__label {
-	margin: 0;
+	margin: 0 0 2px;
 	color: var(--wt-muted);
 	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.__SLUG__-wt-stat__value {
+	margin: 0;
+	color: var(--wt-primary);
+	font-size: 26px;
+	font-weight: 650;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+}
+
+/* Ergebnis-Kacheln (z. B. Integrität): keine farbigen Flächen als Standard. */
+.__SLUG__-wt-result__body .__SLUG__-wt-stats .__SLUG__-wt-stat,
+.__SLUG__-wt-result__body .__SLUG__-wt-stats .__SLUG__-wt-stat:last-child {
+	background: var(--wt-surface);
+	border-color: var(--wt-border);
+}
+
+.__SLUG__-wt-result__body .__SLUG__-wt-stats .__SLUG__-wt-stat .__SLUG__-wt-stat__value {
+	color: var(--wt-primary);
 }
 
 .__SLUG__-wt-row {
@@ -1947,6 +2016,7 @@ a.__SLUG__-wt-step:hover .__SLUG__-wt-tile__external {
 }
 
 @media (max-width: 1100px) {
+	.__SLUG__-wt-stats,
 	.__SLUG__-wt-tiles {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
@@ -1997,15 +2067,6 @@ a.__SLUG__-wt-step:hover .__SLUG__-wt-tile__external {
 		grid-template-columns: 1fr;
 	}
 
-	.__SLUG__-wt-stat {
-		border-right: 0;
-		border-bottom: 1px solid var(--wt-border);
-	}
-
-	.__SLUG__-wt-stat:last-child {
-		border-bottom: 0;
-	}
-
 	.__SLUG__-wt-field__label {
 		padding-top: 0;
 	}
@@ -2045,7 +2106,7 @@ a.__SLUG__-wt-step:hover .__SLUG__-wt-tile__external {
 	pointer-events: none;
 }
 
-body.folded .__SLUG__-wt-savebar {
+body.__SLUG__-wt-screen.folded .__SLUG__-wt-savebar {
 	left: 36px;
 }
 
@@ -2146,7 +2207,7 @@ body.__SLUG__-wt-screen.__SLUG__-wt-has-savebar #wpbody-content {
 }
 
 @media screen and (max-width: 960px) {
-	body.auto-fold .__SLUG__-wt-savebar {
+	body.__SLUG__-wt-screen.auto-fold .__SLUG__-wt-savebar {
 		left: 36px;
 	}
 }
