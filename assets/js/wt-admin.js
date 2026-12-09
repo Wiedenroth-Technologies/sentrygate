@@ -1,12 +1,12 @@
 /**
  * Wiedenroth Admin Kit: Copy-Helfer, Notice-Inbox und Speichern-Leiste.
- * Platzhalter: SentryGateAdminUi, sentrygate (werden beim Sync ersetzt).
+ * Platzhalter: SentryGateAdminUi, wiedenroth-technologies-sentrygate (werden beim Sync ersetzt).
  * Liest die plugin-spezifische Localize-Variable window.SentryGateAdminUi.
  */
 (function () {
 	'use strict';
 
-	var cfg = window.SentryGateAdminUi || { slug: 'sentrygate', i18n: {} };
+	var cfg = window.SentryGateAdminUi || { slug: 'wiedenroth-technologies-sentrygate', i18n: {} };
 	var ownNotice = cfg.slug + '-wt-notice';
 	var screenClass = cfg.slug + '-wt-screen';
 	var i18n = cfg.i18n || {};

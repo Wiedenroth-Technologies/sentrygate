@@ -187,6 +187,15 @@ class SentryGate_Admin {
 		$this->ui->enqueue();
 		$this->ui->enqueue_extra_css( SENTRYGATE_PLUGIN_DIR . 'assets/css/admin-extra.css' );
 
+		// Kit 1.3.0 renamed the localize object. Browsers that still have the
+		// pre-1.3 wt-admin.js cached under the old file URL need the legacy
+		// global for German notice labels until the cache-busted URL loads.
+		wp_add_inline_script(
+			$this->ui->handle(),
+			'window.wiedenrothSentrygateAdminUi = window.SentryGateAdminUi;',
+			'before'
+		);
+
 		wp_enqueue_script(
 			'sentrygate-admin',
 			SENTRYGATE_PLUGIN_URL . 'assets/js/admin.js',

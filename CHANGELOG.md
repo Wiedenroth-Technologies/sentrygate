@@ -9,6 +9,7 @@ Neues Admin-Design (Wiedenroth Admin-Kit 1.3.1) ohne Änderung an Struktur, Reih
 (Details der Änderungen siehe unten.)
 
 * Admin-Kit 1.3.1: Kennzahlen-Kacheln als Standard (weiße Einzelkarten, 42px-Symbolflächen); Ergebnis-Kacheln ohne farbige Flächen; Prefix/JS-Global `SentryGate` / `SentryGateAdminUi`; Notice-Inbox JS-only; Assets nur auf eigenen Screens.
+* Inbox-Label: Kit-Asset-Version und Legacy-JS-Global, damit nach dem Global-Rename nicht die gecachte `wt-admin.js` englisch „1 message“ schreibt.
 * Admin-Kit 1.2.2: englische Chrome-Quellstrings; deutsche Übersetzungen (de_DE / de_DE_formal) für Save/Search/Tip/Pagination/Footer ergänzt; `empty_state` ohne Default-Icon-Kachel.
 * WordPress-Check: AJAX-Ergebnis nutzt denselben CSS-Klassen-Prefix wie die Admin-UI (`{slug}-wt-*`), damit Banner, Kacheln und Chips nach „Jetzt prüfen“ korrekt gestylt sind.
 * Admin-UI an das gemeinsame Wiedenroth Admin-Kit 1.1.0 angeglichen (Flush-Tabellen mit `table__primary`/`desc`/`badge`, Speichern-Leiste mit AJAX, Kit-Notices mit Aktionen, Kit-Promo für Scanner, keine Card-Trennlinien, kein Dashboard-Widget).
