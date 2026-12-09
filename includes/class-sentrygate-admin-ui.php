@@ -1,9 +1,13 @@
 <?php
 /**
  * Admin-UI-Helfer des Wiedenroth Admin Kits.
- * Kopie pro Plugin. Platzhalter: __SLUG__, SentryGate_Admin_Ui, wiedenrothSentrygateAdminUi, wiedenroth-technologies-sentrygate.
+ * Kopie pro Plugin. Platzhalter: __SLUG__, SentryGate, SentryGate_Admin_Ui, SentryGateAdminUi, wiedenroth-technologies-sentrygate.
+ *
+ * Sync leitet aus dem Plugin-Prefix ab:
+ *   Prefix BlockForge → Klasse BlockForge_Admin_Ui, JS-Global BlockForgeAdminUi
  *
  * CSS-Klassen: {slug}-wt-{part}
+ * Script-/Style-Handles: {slug}-wt-admin
  *
  * @package WiedenrothAdminKit
  */
@@ -22,6 +26,26 @@ if ( class_exists( 'SentryGate_Admin_Ui', false ) ) {
  * Class SentryGate_Admin_Ui
  */
 class SentryGate_Admin_Ui {
+
+	/**
+	 * Product prefix baked in at sync time (e.g. BlockForge).
+	 */
+	public const PREFIX = 'SentryGate';
+
+	/**
+	 * Top-level menu position: between Comments (25) and Appearance (60).
+	 */
+	public const MENU_POSITION = 58;
+
+	/**
+	 * Shared admin-menu separator slug (all WT plugins reuse one slot).
+	 */
+	private const MENU_SEPARATOR_ID = 'separator-wiedenroth';
+
+	/**
+	 * Legacy shared separator from kit < 1.3.0.
+	 */
+	private const MENU_SEPARATOR_ID_LEGACY = 'separator-wt';
 
 	/**
 	 * Plugin slug used as CSS prefix.
@@ -50,20 +74,6 @@ class SentryGate_Admin_Ui {
 	 * @var string
 	 */
 	private string $version;
-
-	/**
-	 * Whether notice output buffering is active.
-	 *
-	 * @var bool
-	 */
-	private bool $capturing_notices = false;
-
-	/**
-	 * Captured foreign admin notices HTML.
-	 *
-	 * @var string
-	 */
-	private string $captured_notices = '';
 
 	/**
 	 * Hook suffixes returned by add_*_page() for this plugin's screens.
@@ -113,19 +123,66 @@ class SentryGate_Admin_Ui {
 	}
 
 	/**
-	 * Style/script handle used by enqueue().
+	 * Style/script handle used by enqueue(). Prefixed with the plugin slug.
 	 */
 	public function handle(): string {
 		return $this->slug . '-wt-admin';
 	}
 
 	/**
-	 * Top-level menu position: between Comments (25) and Appearance (60).
+	 * Prefixed option / transient / user-meta key for kit-related storage.
+	 *
+	 * @param string $suffix Short key without plugin prefix, e.g. "inbox_dismissed".
 	 */
-	public const MENU_POSITION = 58;
+	public function storage_key( string $suffix ): string {
+		$suffix = sanitize_key( $suffix );
+		return $this->slug . '_wt_' . $suffix;
+	}
+
+	/**
+	 * Read a kit storage value; falls back to legacy shared keys from kit < 1.3.0.
+	 *
+	 * @param string $suffix  Short key without plugin prefix.
+	 * @param mixed  $default Default when neither new nor legacy key exists.
+	 * @return mixed
+	 */
+	public function get_storage( string $suffix, $default = false ) {
+		$key   = $this->storage_key( $suffix );
+		$value = get_option( $key, null );
+		if ( null !== $value ) {
+			return $value;
+		}
+
+		// Legacy shared keys (kit did not persist options before 1.3.0; kept for BC).
+		$legacy_keys = array(
+			'wt_admin_' . sanitize_key( $suffix ),
+			'wt_' . sanitize_key( $suffix ),
+		);
+		foreach ( $legacy_keys as $legacy ) {
+			$legacy_value = get_option( $legacy, null );
+			if ( null !== $legacy_value ) {
+				update_option( $key, $legacy_value, false );
+				delete_option( $legacy );
+				return $legacy_value;
+			}
+		}
+
+		return $default;
+	}
+
+	/**
+	 * Persist a kit storage value under the plugin-prefixed key.
+	 *
+	 * @param string $suffix Short key without plugin prefix.
+	 * @param mixed  $value  Value to store.
+	 */
+	public function update_storage( string $suffix, $value ): bool {
+		return update_option( $this->storage_key( $suffix ), $value, false );
+	}
 
 	/**
 	 * Separator above the WT plugin group, matching the core gap before Appearance.
+	 * One shared separator for all WT plugins; recognizes the legacy id from kit < 1.3.0.
 	 */
 	public static function ensure_menu_separator(): void {
 		global $menu;
@@ -135,21 +192,22 @@ class SentryGate_Admin_Ui {
 		}
 
 		foreach ( $menu as $item ) {
-			if ( is_array( $item ) && isset( $item[2] ) && 'separator-wt' === $item[2] ) {
+			if ( ! is_array( $item ) || ! isset( $item[2] ) ) {
+				continue;
+			}
+			if ( self::MENU_SEPARATOR_ID === $item[2] || self::MENU_SEPARATOR_ID_LEGACY === $item[2] ) {
 				return;
 			}
 		}
 
-		$menu[ self::MENU_POSITION - 1 ] = array( '', 'read', 'separator-wt', '', 'wp-menu-separator' );
+		$menu[ self::MENU_POSITION - 1 ] = array( '', 'read', self::MENU_SEPARATOR_ID, '', 'wp-menu-separator' );
 	}
 
 	/**
-	 * Register notice capture and body class on own admin screens.
+	 * Register body class and own-screen helpers. Notice inbox is JS-only (no output buffering).
 	 */
 	public function register_admin_hooks(): void {
-		add_action( 'admin_notices', array( $this, 'start_notice_capture' ), -1000 );
 		add_action( 'admin_notices', array( $this, 'suppress_core_settings_saved_notice' ), -999 );
-		add_action( 'all_admin_notices', array( $this, 'finish_notice_capture' ), PHP_INT_MAX );
 		add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
 	}
 
@@ -204,65 +262,22 @@ class SentryGate_Admin_Ui {
 	}
 
 	/**
-	 * Start buffering WordPress / third-party admin notices.
-	 */
-	public function start_notice_capture(): void {
-		if ( $this->capturing_notices || ! $this->is_own_screen() ) {
-			return;
-		}
-
-		$this->capturing_notices = true;
-		ob_start();
-	}
-
-	/**
-	 * Store buffered notices and keep them out of the default slot.
-	 */
-	public function finish_notice_capture(): void {
-		if ( ! $this->capturing_notices ) {
-			return;
-		}
-
-		$html                    = ob_get_clean();
-		$this->capturing_notices = false;
-		$html                    = is_string( $html ) ? $html : '';
-		$html                    = $this->strip_core_settings_saved_notice_html( $html );
-		$this->captured_notices  = trim( $html );
-	}
-
-	/**
-	 * Remove the core settings_updated notice from captured admin HTML.
+	 * Inbox toggle + overlay for non-critical third-party notices on this plugin's screens.
 	 *
-	 * @param string $html Captured admin_notices buffer.
-	 */
-	private function strip_core_settings_saved_notice_html( string $html ): string {
-		if ( '' === $html ) {
-			return $html;
-		}
-
-		$stripped = preg_replace(
-			'/<div\b[^>]*\bid=(["\'])setting-error-settings_updated\1[^>]*>.*?<\/div>/is',
-			'',
-			$html
-		);
-
-		return is_string( $stripped ) ? $stripped : $html;
-	}
-
-	/**
-	 * Inbox toggle + overlay for foreign admin notices.
+	 * Notices are collected in JS only (no PHP output buffering). Core update nags and
+	 * error notices are never moved or hidden. Markup is only output on own screens.
 	 */
 	public function inbox(): void {
+		if ( ! $this->is_own_screen() ) {
+			return;
+		}
+
 		echo '<div class="' . esc_attr( $this->cls( 'inbox' ) ) . '" data-wt-inbox>';
 		echo '<div class="' . esc_attr( $this->cls( 'inbox__backdrop' ) ) . '" data-wt-inbox-backdrop hidden></div>';
 		echo '<button type="button" class="' . esc_attr( $this->cls( 'inbox__toggle' ) ) . '" data-wt-inbox-toggle hidden aria-expanded="false" aria-haspopup="true">';
 		echo '<span data-wt-inbox-label></span>';
 		echo '</button>';
 		echo '<div class="' . esc_attr( $this->cls( 'inbox__panel' ) ) . '" data-wt-inbox-panel hidden role="region" aria-label="' . esc_attr__( 'WordPress messages', 'wiedenroth-technologies-sentrygate' ) . '">';
-		if ( '' !== $this->captured_notices ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- admin notice HTML from WP / other plugins.
-			echo $this->captured_notices;
-		}
 		echo '</div></div>';
 	}
 
@@ -296,9 +311,13 @@ class SentryGate_Admin_Ui {
 	}
 
 	/**
-	 * Enqueue scoped admin CSS/JS on the current screen.
+	 * Enqueue scoped admin CSS/JS only on this plugin's registered screens.
 	 */
 	public function enqueue(): void {
+		if ( ! $this->is_own_screen() ) {
+			return;
+		}
+
 		$handle = $this->handle();
 
 		wp_register_style( $handle, false, array(), $this->version );
@@ -322,10 +341,11 @@ class SentryGate_Admin_Ui {
 
 			wp_localize_script(
 				$handle,
-				'wiedenrothSentrygateAdminUi',
+				'SentryGateAdminUi',
 				array(
-					'slug' => $this->slug,
-					'i18n' => array(
+					'slug'   => $this->slug,
+					'prefix' => self::PREFIX,
+					'i18n'   => array(
 						'copied'     => __( 'Class name copied.', 'wiedenroth-technologies-sentrygate' ),
 						'noticeOne'  => __( '1 message', 'wiedenroth-technologies-sentrygate' ),
 						/* translators: %d: number of admin notices */
@@ -343,11 +363,12 @@ class SentryGate_Admin_Ui {
 
 	/**
 	 * Inline an extra CSS file that uses the __SLUG__ placeholder.
+	 * Only runs when kit assets were enqueued on an own screen.
 	 *
 	 * @param string $css_path Absolute path.
 	 */
 	public function enqueue_extra_css( string $css_path ): void {
-		if ( ! is_readable( $css_path ) ) {
+		if ( ! $this->is_own_screen() || ! is_readable( $css_path ) ) {
 			return;
 		}
 

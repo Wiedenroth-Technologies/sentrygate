@@ -1,15 +1,24 @@
 /**
  * Wiedenroth Admin Kit: Copy-Helfer, Notice-Inbox und Speichern-Leiste.
- * Platzhalter: wiedenrothSentrygateAdminUi, wiedenroth-technologies-sentrygate.
+ * Platzhalter: SentryGateAdminUi, wiedenroth-technologies-sentrygate (werden beim Sync ersetzt).
+ * Liest die plugin-spezifische Localize-Variable window.SentryGateAdminUi.
  */
 (function () {
 	'use strict';
 
-	var cfg = window.wiedenrothSentrygateAdminUi || { slug: 'wiedenroth-technologies-sentrygate', i18n: {} };
+	var cfg = window.SentryGateAdminUi || { slug: 'wiedenroth-technologies-sentrygate', i18n: {} };
 	var ownNotice = cfg.slug + '-wt-notice';
+	var screenClass = cfg.slug + '-wt-screen';
 	var i18n = cfg.i18n || {};
 
+	function isOwnScreen() {
+		return !!(document.body && document.body.classList && document.body.classList.contains(screenClass));
+	}
+
 	document.addEventListener('click', function (event) {
+		if (!isOwnScreen()) {
+			return;
+		}
 		var target = event.target && event.target.closest ? event.target.closest('[data-wt-copy]') : null;
 		if (!target) {
 			return;
@@ -30,6 +39,10 @@
 	});
 
 	function bootInbox() {
+		if (!isOwnScreen()) {
+			return;
+		}
+
 		var inbox = document.querySelector('[data-wt-inbox]');
 		var toggle = document.querySelector('[data-wt-inbox-toggle]');
 		var panel = document.querySelector('[data-wt-inbox-panel]');
@@ -49,6 +62,25 @@
 			return !!(node.classList && node.classList.contains('settings-error') && node.id && node.id.indexOf('settings_updated') !== -1);
 		}
 
+		/**
+		 * Core update nags and error notices must stay visible (WP.org guideline 11).
+		 */
+		function isProtectedCoreNotice(node) {
+			if (!node || node.nodeType !== 1 || !node.classList) {
+				return false;
+			}
+			if (node.classList.contains('update-nag') || node.id === 'update-nag') {
+				return true;
+			}
+			if (node.classList.contains('notice-error') || node.classList.contains('error')) {
+				return true;
+			}
+			if (node.classList.contains('update-message') || node.classList.contains('plugin-update-tr')) {
+				return true;
+			}
+			return false;
+		}
+
 		function isForeignNotice(node) {
 			if (!node || node.nodeType !== 1) {
 				return false;
@@ -59,15 +91,22 @@
 			if (node.classList.contains(ownNotice)) {
 				return false;
 			}
-			if (isCoreSettingsSaved(node)) {
+			if (isCoreSettingsSaved(node) || isProtectedCoreNotice(node)) {
 				return false;
 			}
-			return node.matches('div.notice, div.updated, div.error');
+			// Only non-error informational notices from other plugins/themes.
+			return node.matches('div.notice:not(.notice-error):not(.update-nag), div.updated');
 		}
 
 		function collect() {
-			var nodes = document.querySelectorAll('#wpbody-content div.notice, #wpbody-content div.updated, #wpbody-content div.error');
+			if (!isOwnScreen()) {
+				return;
+			}
+			var nodes = document.querySelectorAll('#wpbody-content div.notice, #wpbody-content div.updated');
 			nodes.forEach(function (node) {
+				if (isProtectedCoreNotice(node)) {
+					return;
+				}
 				if (isCoreSettingsSaved(node)) {
 					if (node.parentNode) {
 						node.parentNode.removeChild(node);
@@ -158,6 +197,10 @@
 	 * (z. B. Modul-Schalter, die Navigation ändern).
 	 */
 	function bootSaveBar() {
+		if (!isOwnScreen()) {
+			return;
+		}
+
 		var bar = document.querySelector('[data-wt-savebar]');
 		if (!bar || !window.fetch || !window.FormData) {
 			return;
@@ -362,6 +405,9 @@
 	}
 
 	function boot() {
+		if (!isOwnScreen()) {
+			return;
+		}
 		bootInbox();
 		bootSaveBar();
 	}

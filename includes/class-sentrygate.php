@@ -52,11 +52,14 @@ final class SentryGate {
 	 */
 	private function __construct() {
 		$this->loader = new SentryGate_Loader();
+		// Kit assets use a distinct version so renaming the JS global (kit 1.3.0:
+		// wiedenrothSentrygateAdminUi → SentryGateAdminUi) is not masked by a
+		// cached wt-admin.js still served under ?ver=SENTRYGATE_VERSION alone.
 		$this->ui     = new SentryGate_Admin_Ui(
 			SENTRYGATE_SLUG,
 			SENTRYGATE_PLUGIN_DIR . 'assets/css/wt-admin.css',
 			SENTRYGATE_PLUGIN_URL . 'assets/js/wt-admin.js',
-			SENTRYGATE_VERSION
+			SENTRYGATE_VERSION . '+kit.1.3.1'
 		);
 		$this->define_admin_hooks();
 		$this->define_module_hooks();
