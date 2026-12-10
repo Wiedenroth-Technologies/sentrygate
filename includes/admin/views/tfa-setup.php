@@ -32,7 +32,7 @@ $show_chooser = '' === $pending;
 	<div class="wp-header-end"></div>
 	<header class="<?php echo esc_attr( $ui->cls( 'header' ) ); ?>">
 		<div class="<?php echo esc_attr( $ui->cls( 'header__titles' ) ); ?>">
-			<h1 class="<?php echo esc_attr( $ui->cls( 'title' ) ); ?>"><?php esc_html_e( 'Two-factor', 'wiedenroth-technologies-sentrygate' ); ?></h1>
+			<h1 class="<?php echo esc_attr( $ui->cls( 'title' ) ); ?>"><?php echo esc_html( 'SentryGate' ); ?></h1>
 			<p class="<?php echo esc_attr( $ui->cls( 'tagline' ) ); ?>">
 				<?php
 				if ( $is_other ) {

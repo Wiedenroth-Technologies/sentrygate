@@ -32,7 +32,7 @@ $sentrygate_product_url = 'https://wiedenroth.tech/software/sentrygate';
 				decoding="async"
 			/>
 			<div class="<?php echo esc_attr( $ui->cls( 'header__copy' ) ); ?>">
-				<h1 class="<?php echo esc_attr( $ui->cls( 'title' ) ); ?>"><?php echo esc_html( get_admin_page_title() ); ?></h1>
+				<h1 class="<?php echo esc_attr( $ui->cls( 'title' ) ); ?>"><?php echo esc_html( 'SentryGate' ); ?></h1>
 				<p class="<?php echo esc_attr( $ui->cls( 'tagline' ) ); ?>">
 					<?php esc_html_e( 'Protects login, forms, and the site.', 'wiedenroth-technologies-sentrygate' ); ?>
 				</p>
