@@ -192,7 +192,10 @@ class SentryGate_Interface_Hardening {
 	}
 
 	/**
-	 * Strip ?ver= from asset URLs.
+	 * Replace ?ver= on asset URLs with a short neutral cache-buster (?v=<8-hex>).
+	 *
+	 * Removes WordPress / theme / plugin version leakage while still busting
+	 * browser caches after updates. Other query args and URL fragments are kept.
 	 *
 	 * @param string $src Source URL.
 	 */
@@ -201,10 +204,203 @@ class SentryGate_Interface_Hardening {
 		if ( is_admin() ) {
 			return $src;
 		}
-		if ( str_contains( $src, 'ver=' ) ) {
-			$src = remove_query_arg( 'ver', $src );
+
+		$parts = $this->split_asset_url( $src );
+		if ( null === $parts ) {
+			return $src;
 		}
-		return $src;
+
+		$ver = $this->find_query_param_value( $parts['query'], 'ver' );
+		if ( null === $ver ) {
+			return $src;
+		}
+
+		$mtime = $this->local_asset_mtime( $parts['base'] );
+		$hash  = $this->cache_buster_hash( $ver, $mtime );
+
+		$new_query = $this->replace_ver_query_param( $parts['query'], $hash );
+		return $parts['base'] . ( '' !== $new_query ? '?' . $new_query : '' ) . $parts['fragment'];
+	}
+
+	/**
+	 * Split an asset URL into base, query string, and fragment without re-encoding.
+	 *
+	 * @return array{base: string, query: string, fragment: string}|null
+	 */
+	private function split_asset_url( string $src ): ?array {
+		if ( '' === $src ) {
+			return null;
+		}
+
+		$fragment = '';
+		$hash_pos = strpos( $src, '#' );
+		if ( false !== $hash_pos ) {
+			$fragment = substr( $src, $hash_pos );
+			$src      = substr( $src, 0, $hash_pos );
+		}
+
+		$query = '';
+		$q_pos = strpos( $src, '?' );
+		if ( false !== $q_pos ) {
+			$query = substr( $src, $q_pos + 1 );
+			$src   = substr( $src, 0, $q_pos );
+		}
+
+		return array(
+			'base'     => $src,
+			'query'    => $query,
+			'fragment' => $fragment,
+		);
+	}
+
+	/**
+	 * Read a query parameter value without altering other pairs.
+	 */
+	private function find_query_param_value( string $query, string $name ): ?string {
+		if ( '' === $query ) {
+			return null;
+		}
+
+		foreach ( explode( '&', str_replace( '&amp;', '&', $query ) ) as $pair ) {
+			if ( '' === $pair ) {
+				continue;
+			}
+			$bits = explode( '=', $pair, 2 );
+			$key  = rawurldecode( str_replace( '+', ' ', $bits[0] ) );
+			if ( $key !== $name ) {
+				continue;
+			}
+			return isset( $bits[1] ) ? rawurldecode( str_replace( '+', ' ', $bits[1] ) ) : '';
+		}
+
+		return null;
+	}
+
+	/**
+	 * Drop every ver= pair and append a neutral v=<hash>, preserving other pairs as-is.
+	 */
+	private function replace_ver_query_param( string $query, string $hash ): string {
+		$kept = array();
+
+		foreach ( explode( '&', str_replace( '&amp;', '&', $query ) ) as $pair ) {
+			if ( '' === $pair ) {
+				continue;
+			}
+			$bits = explode( '=', $pair, 2 );
+			$key  = rawurldecode( str_replace( '+', ' ', $bits[0] ) );
+			if ( 'ver' === $key ) {
+				continue;
+			}
+			$kept[] = $pair;
+		}
+
+		$kept[] = 'v=' . $hash;
+		return implode( '&', $kept );
+	}
+
+	/**
+	 * Resolve a local filesystem mtime for same-origin assets under ABSPATH / WP_CONTENT_DIR.
+	 */
+	private function local_asset_mtime( string $asset_base_url ): ?int {
+		$path = wp_parse_url( $asset_base_url, PHP_URL_PATH );
+		if ( ! is_string( $path ) || '' === $path ) {
+			return null;
+		}
+
+		$candidates = array();
+
+		if ( defined( 'WP_CONTENT_DIR' ) && function_exists( 'content_url' ) ) {
+			$content_path = wp_parse_url( content_url(), PHP_URL_PATH );
+			if ( is_string( $content_path ) && '' !== $content_path ) {
+				$content_prefix = untrailingslashit( $content_path );
+				if ( $path === $content_prefix || str_starts_with( $path, $content_prefix . '/' ) ) {
+					$rel          = substr( $path, strlen( $content_prefix ) );
+					$candidates[] = WP_CONTENT_DIR . $rel;
+				}
+			}
+		}
+
+		if ( defined( 'ABSPATH' ) && function_exists( 'site_url' ) ) {
+			$site_path = wp_parse_url( site_url(), PHP_URL_PATH );
+			$site_prefix = is_string( $site_path ) ? untrailingslashit( $site_path ) : '';
+			if ( '' === $site_prefix ) {
+				$candidates[] = ABSPATH . ltrim( $path, '/' );
+			} elseif ( $path === $site_prefix || str_starts_with( $path, $site_prefix . '/' ) ) {
+				$rel          = substr( $path, strlen( $site_prefix ) );
+				$candidates[] = ABSPATH . ltrim( $rel, '/' );
+			}
+		}
+
+		foreach ( $candidates as $candidate ) {
+			$mtime = $this->safe_filemtime( $candidate );
+			if ( null !== $mtime ) {
+				return $mtime;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * filemtime only when the path resolves inside ABSPATH or WP_CONTENT_DIR.
+	 */
+	private function safe_filemtime( string $candidate ): ?int {
+		if ( ! is_file( $candidate ) || ! is_readable( $candidate ) ) {
+			return null;
+		}
+
+		$real = realpath( $candidate );
+		if ( false === $real ) {
+			return null;
+		}
+
+		$roots = array();
+		if ( defined( 'WP_CONTENT_DIR' ) ) {
+			$roots[] = WP_CONTENT_DIR;
+		}
+		if ( defined( 'ABSPATH' ) ) {
+			$roots[] = ABSPATH;
+		}
+
+		$allowed = false;
+		foreach ( $roots as $root ) {
+			$root_real = realpath( $root );
+			if ( false === $root_real ) {
+				continue;
+			}
+			if ( $real === $root_real || str_starts_with( $real, $root_real . DIRECTORY_SEPARATOR ) ) {
+				$allowed = true;
+				break;
+			}
+		}
+
+		if ( ! $allowed ) {
+			return null;
+		}
+
+		$mtime = filemtime( $real );
+		return false === $mtime ? null : $mtime;
+	}
+
+	/**
+	 * Build an opaque 8-hex cache buster from ver (+ optional mtime) and a site salt.
+	 */
+	private function cache_buster_hash( string $ver, ?int $mtime ): string {
+		$material = null !== $mtime ? $mtime . '|' . $ver : $ver;
+		return substr( hash_hmac( 'sha256', $material, $this->cache_buster_salt() ), 0, 8 );
+	}
+
+	/**
+	 * Site-specific salt so raw version numbers are not recoverable from ?v=.
+	 */
+	private function cache_buster_salt(): string {
+		if ( function_exists( 'wp_salt' ) ) {
+			return (string) wp_salt( 'nonce' );
+		}
+		if ( defined( 'AUTH_SALT' ) && is_string( AUTH_SALT ) && '' !== AUTH_SALT ) {
+			return AUTH_SALT;
+		}
+		return 'sentrygate-cache-buster-fallback';
 	}
 
 	/**

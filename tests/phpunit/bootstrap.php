@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 define( 'ABSPATH', __DIR__ . '/../../' );
+define( 'WP_CONTENT_DIR', __DIR__ . '/fixtures' );
 define( 'WPINC', 'wp-includes' );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
@@ -21,6 +22,8 @@ $GLOBALS['sentrygate_test_transient_fail'] = false;
 $GLOBALS['sentrygate_test_audit_log'] = array();
 $GLOBALS['sentrygate_test_siteurl'] = 'https://example.com/wp';
 $GLOBALS['sentrygate_test_home']    = 'https://example.com';
+$GLOBALS['sentrygate_test_content_url'] = 'https://example.com/wp/wp-content';
+$GLOBALS['sentrygate_test_is_admin'] = false;
 
 if ( ! class_exists( 'WP_Error' ) ) {
 	/**
@@ -84,6 +87,37 @@ if ( ! function_exists( 'sanitize_html_class' ) ) {
 if ( ! function_exists( 'wp_salt' ) ) {
 	function wp_salt( string $scheme = 'auth' ): string {
 		return 'test-salt-' . $scheme . '-sentrygate-unit';
+	}
+}
+
+if ( ! function_exists( 'is_admin' ) ) {
+	function is_admin(): bool {
+		return ! empty( $GLOBALS['sentrygate_test_is_admin'] );
+	}
+}
+
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	/**
+	 * @param string $url URL.
+	 * @param int    $component Component.
+	 * @return mixed
+	 */
+	function wp_parse_url( string $url, int $component = -1 ): mixed {
+		return parse_url( $url, $component );
+	}
+}
+
+if ( ! function_exists( 'untrailingslashit' ) ) {
+	function untrailingslashit( string $value ): string {
+		return rtrim( $value, '/\\' );
+	}
+}
+
+if ( ! function_exists( 'content_url' ) ) {
+	function content_url( string $path = '' ): string {
+		$base = rtrim( (string) $GLOBALS['sentrygate_test_content_url'], '/' );
+		$path = ltrim( $path, '/' );
+		return '' === $path ? $base : $base . '/' . $path;
 	}
 }
 
@@ -350,3 +384,4 @@ $GLOBALS['sentrygate_test_locale']             = 'de_DE';
 
 require_once dirname( __DIR__, 2 ) . '/includes/helpers/class-sentrygate-symbol-challenge.php';
 require_once dirname( __DIR__, 2 ) . '/includes/class-sentrygate-i18n.php';
+require_once dirname( __DIR__, 2 ) . '/includes/modules/class-sentrygate-interface-hardening.php';
