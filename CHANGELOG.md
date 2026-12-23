@@ -8,6 +8,7 @@ Neues Admin-Design (Wiedenroth Admin-Kit 1.3.1) ohne Änderung an Struktur, Reih
 
 (Details der Änderungen siehe unten.)
 
+* Interface hardening: `?ver=` an CSS/JS-URLs wird nicht mehr ersatzlos entfernt, sondern durch einen neutralen Cache-Buster `?v=<8-hex>` ersetzt (lokales `filemtime` bzw. Original-`ver` + Site-Salt). Andere Query-Parameter und Fragmente bleiben erhalten; echte Versionsnummern leaken nicht mehr, Browser-Caches werden nach Updates dennoch invalidiert.
 * Admin-Kit 1.3.1: Kennzahlen-Kacheln als Standard (weiße Einzelkarten, 42px-Symbolflächen); Ergebnis-Kacheln ohne farbige Flächen; Prefix/JS-Global `SentryGate` / `SentryGateAdminUi`; Notice-Inbox JS-only; Assets nur auf eigenen Screens.
 * Inbox-Label: Kit-Asset-Version und Legacy-JS-Global, damit nach dem Global-Rename nicht die gecachte `wt-admin.js` englisch „1 message“ schreibt.
 * Admin-Kit 1.2.2: englische Chrome-Quellstrings; deutsche Übersetzungen (de_DE / de_DE_formal) für Save/Search/Tip/Pagination/Footer ergänzt; `empty_state` ohne Default-Icon-Kachel.
